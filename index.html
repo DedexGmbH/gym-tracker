@@ -1002,10 +1002,10 @@ function reportText() {
 async function shareReport() {
   const text = reportText();
   try {
-    if (!inClaude && navigator.share && matchMedia('(pointer: coarse)').matches) { await navigator.share({ text }); shareMessage = ''; }
-    else { await navigator.clipboard.writeText(text); shareMessage = 'Copied. Paste it into Claude.'; }
-  } catch (err) {
-    shareMessage = err && err.name === 'AbortError' ? '' : "Couldn't share the report. Use Export below instead.";
+    await navigator.clipboard.writeText(text);
+    shareMessage = 'Copied. Paste it into Claude.';
+  } catch {
+    shareMessage = "Couldn't copy the report. Use Export below instead.";
   }
   render();
 }
