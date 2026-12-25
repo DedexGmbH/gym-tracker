@@ -4,241 +4,183 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gym Tracker</title>
+<meta name="claude:search" content="A gym workout tracker for a phone. Tick off sets, log weights, run a rest timer and see a moving drawing of each machine. It works out the next weight from past sets and reviews each week by muscle. Each day has its own weight-plate colour. Also a workout log or lifting diary.">
 <meta name="description" content="Tick off sets, log weights and run rest timers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Gym">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#101312">
+<meta name="theme-color" content="#1657c2">
 <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAABuUlEQVR42u3aUQ2AMAxF0UkgwxWK8TUDGOBrZCldT3INvOZ8th1nl15rTiA4BIfgEByCQ3AIDsEhOASHBIfgEByCQ3AIDsEhOASH4JDgEByCQ3AIDsEhOASH4BAcEhyCQ3AIDsEhOASH4BAcgkNwSHAIDsEhOASH4BAcguNT97imy3LivBvhsBEOG+GAAw444IADDjjggAMOOOCAAw6Hg8PhbITDRjjggAMOOODIjWNuNhwrrgQHHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxxwwAEHHHDAAQcccMARg6NCcAgOOOCAAw444IADDjjggAMOOOCAAw444IBDcMABBxxwwAEHHHB49vHsAwcccMABBxxwwAEHHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxxw7IIj6nAVcEQFh41w2AgHHHDAAQcccMABBxxwwAEHHHA4HBwOZyMcNsIBBxxwwAFHRRz6c3AIDsEhOASH4BAcgkNwCA7BIcEhOASH4BAcgkNwCA7BITgkOASH4BAcgkNwCA7BITgEhwSH4BAcgkNwCA7BITgEh+AQHBIcgkNwCA7BITgEh9L3ANgSt5HBWtf+AAAAAElFTkSuQmCC">
 <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAABuUlEQVR42u3aUQ2AMAxF0UkgwxWK8TUDGOBrZCldT3INvOZ8th1nl15rTiA4BIfgEByCQ3AIDsEhOASHBIfgEByCQ3AIDsEhOASH4JDgEByCQ3AIDsEhOASH4BAcEhyCQ3AIDsEhOASH4BAcgkNwSHAIDsEhOASH4BAcguNT97imy3LivBvhsBEOG+GAAw444IADDjjggAMOOOCAAw6Hg8PhbITDRjjggAMOOODIjWNuNhwrrgQHHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxxwwAEHHHDAAQcccMARg6NCcAgOOOCAAw444IADDjjggAMOOOCAAw444IBDcMABBxxwwAEHHHB49vHsAwcccMABBxxwwAEHHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxxw7IIj6nAVcEQFh41w2AgHHHDAAQcccMABBxxwwAEHHHA4HBwOZyMcNsIBBxxwwAFHRRz6c3AIDsEhOASH4BAcgkNwCA7BIcEhOASH4BAcgkNwCA7BITgkOASH4BAcgkNwCA7BITgEhwSH4BAcgkNwCA7BITgEh+AQHBIcgkNwCA7BITgEh9L3ANgSt5HBWtf+AAAAAElFTkSuQmCC">
 <style>
 :root {
-  color-scheme: dark;
-  --bg: #101312;
-  --surface: #1a1f1d;
-  --surface-2: #252b28;
-  --line: #333a36;
-  --text: #f2f5f3;
-  --muted: #a3ada8;
-  --accent: #b8f34a;
-  --on-accent: #142000;
-  --notice: #2c3a12;
-  --notice-text: #d7f79a;
-  --danger: #ff9d8f;
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #131415);
+  --card: light-dark(#f2f3f4, #1e2022);
+  --field: light-dark(#ffffff, #131415);
+  --stage: light-dark(#dfe3e6, #2c3033);
+  --line: light-dark(#c6cbcf, #41464a);
+  --ink: light-dark(#15181a, #f3f4f5);
+  --soft: light-dark(#575f66, #aab1b7);
+  --bad: light-dark(#a8201a, #ff9d94);
+  --ink-day: light-dark(var(--day-l), var(--day-d));
+  --num: "Barlow Condensed", "Arial Narrow", sans-serif;
 }
-@media (prefers-color-scheme: light) {
-  :root {
-    color-scheme: light;
-    --bg: #f3f5f2;
-    --surface: #ffffff;
-    --surface-2: #e9ede8;
-    --line: #d0d7d1;
-    --text: #151a17;
-    --muted: #59635d;
-    --accent: #3f7d00;
-    --on-accent: #ffffff;
-    --notice: #e8f5d0;
-    --notice-text: #2d5700;
-    --danger: #b3261e;
-  }
-}
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+/* One plate colour per day. */
+:root, [data-plate="mon"] { --day: #1657c2; --on: #ffffff; --day-l: #1657c2; --day-d: #8db8ff; }
+[data-plate="tue"] { --day: #f7c21a; --on: #17150a; --day-l: #765700; --day-d: #f7c21a; }
+[data-plate="wed"] { --day: #17803d; --on: #ffffff; --day-l: #146c34; --day-d: #6fd494; }
+[data-plate="thu"] { --day: #f0741f; --on: #1d0d02; --day-l: #a04000; --day-d: #ff9a5c; }
+[data-plate="fri"] { --day: #cf2418; --on: #ffffff; --day-l: #b81f14; --day-d: #ff9187; }
+[data-plate="sat"] { --day: #4a525a; --on: #ffffff; --day-l: #4a525a; --day-d: #bcc5cc; }
+
+* { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
 html { -webkit-text-size-adjust: 100%; }
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-}
-.wrap {
-  max-width: 560px;
-  margin: 0 auto;
-  padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 96px);
-}
-body.resting .wrap { padding-bottom: calc(env(safe-area-inset-bottom) + 210px); }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 Barlow, -apple-system, "Segoe UI", Roboto, sans-serif; overflow-x: clip; }
 h1, h2, h3, p { margin: 0; }
-button, input { font: inherit; color: inherit; }
+button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; border: 0; background: none; }
-button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--ink-day); outline-offset: 2px; }
+.wrap { max-width: 620px; margin: 0 auto; padding: 0 16px; }
+#app { padding-bottom: calc(env(safe-area-inset-bottom) + 100px); }
+body.resting #app { padding-bottom: calc(env(safe-area-inset-bottom) + 216px); }
 
-.days { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
-.day {
-  min-height: 48px;
-  border-radius: 12px;
-  background: var(--surface);
-  font-weight: 650;
-  position: relative;
-}
-.day[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
-.day.today::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: 6px;
-  width: 5px;
-  height: 5px;
-  margin-left: -2.5px;
-  border-radius: 50%;
-  background: currentColor;
-}
+.top { background: var(--day); color: var(--on); overflow: hidden; padding-top: calc(env(safe-area-inset-top) + 12px); }
+.top :focus-visible { outline-color: var(--on); }
+.days { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.day { position: relative; min-height: 46px; border-radius: 10px; font: 600 19px/1 var(--num); color: inherit; }
+.day[aria-pressed="true"] { background: var(--on); color: var(--day); }
+.day.today::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 16px; height: 3px; margin-left: -8px; border-radius: 2px; background: currentColor; }
+.hero { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 186px; padding: 18px 172px 22px 0; }
+.hero h1, .hero .count { position: relative; z-index: 1; }
+.hero h1 { font: 700 41px/.98 var(--num); letter-spacing: -.01em; text-wrap: balance; }
+.hero .count { margin-top: 10px; font-size: 17px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.plate { position: absolute; right: -46px; top: 50%; width: 206px; height: 206px; margin-top: -99px; }
+.plate text { font: 700 40px/1 var(--num); fill: var(--on); text-anchor: middle; }
+.plate .arc { transition: stroke-dashoffset .35s; }
+.hero.flat { min-height: 104px; padding-right: 0; }
 
-.head { margin: 18px 0 14px; }
-.head h1 { font-size: 26px; line-height: 1.15; letter-spacing: -0.02em; }
-.count { margin-top: 4px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.meter { height: 6px; margin-top: 10px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
-.meter i { display: block; height: 100%; background: var(--accent); }
+#status { margin: 12px 0; font-size: 14px; color: var(--soft); }
+#status::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: var(--line); }
+#status[data-state="saved"]::before { background: #1f9d4d; }
+#status[data-state="offline"]::before, #status[data-state="none"]::before, #status[data-state="full"]::before { background: var(--bad); }
+.tip, .banner { margin: 12px 0; }
+.tip { color: var(--soft); }
+.banner { padding: 12px 14px; border-radius: 12px; background: var(--day); color: var(--on); font-weight: 600; }
+.warn { margin: 12px 0; font-weight: 600; color: var(--bad); }
 
-.banner { margin-bottom: 12px; padding: 12px 14px; border-radius: 12px; background: var(--notice); color: var(--notice-text); font-weight: 600; }
-
-.ex { margin-bottom: 12px; padding: 14px; border-radius: 16px; background: var(--surface); }
-.ex-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-.ex h2 { font-size: 17px; line-height: 1.25; }
-.ex-meta { color: var(--muted); font-size: 14px; margin-top: 2px; }
-.rest-btn {
-  flex: none;
-  min-height: 40px;
-  padding: 0 12px;
-  border-radius: 10px;
-  background: var(--surface-2);
-  font-size: 14px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-.last, .cue { margin-top: 6px; color: var(--muted); font-size: 14px; }
-.earned { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: var(--notice); color: var(--notice-text); font-size: 14px; font-weight: 600; }
-
-.sets { margin-top: 10px; }
-.labels, .set { display: grid; grid-template-columns: 30px 1fr 1fr 52px; gap: 8px; align-items: center; }
-.labels.no-weight, .set.no-weight { grid-template-columns: 30px 1fr 52px; }
-.labels { color: var(--muted); font-size: 13px; margin-bottom: 4px; }
-.labels span:first-child { text-align: center; }
+.ex, .card { margin-bottom: 14px; padding: 14px; border-radius: 18px; background: var(--card); }
+.ex-top { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 14px; align-items: start; }
+.look { padding: 0; border-radius: 12px; background: var(--stage); overflow: hidden; text-align: center; }
+.look svg { display: block; padding: 8px 6px 2px; }
+.look span { display: block; padding: 5px 4px 7px; font-size: 14px; font-weight: 600; background: var(--day); color: var(--on); }
+.ex h2, .card h2, dialog h2 { font: 700 25px/1.05 var(--num); text-wrap: balance; }
+.meta { margin-top: 4px; font-weight: 500; }
+.last { margin-top: 4px; color: var(--soft); font-size: 15px; }
+.target { margin-top: 12px; color: var(--soft); font-size: 15px; }
+.target.big-news { padding: 10px 12px; border-radius: 10px; background: var(--day); color: var(--on); font-weight: 600; }
+.sets { margin-top: 12px; }
+.labels, .set { display: grid; grid-template-columns: 24px minmax(0, 1fr) minmax(0, 1fr) 56px; gap: 8px; align-items: center; }
+.no-weight { grid-template-columns: 24px minmax(0, 1fr) 56px; }
+.labels { margin-bottom: 4px; color: var(--soft); font-size: 14px; text-align: center; }
 .set { margin-bottom: 6px; }
-.set:last-child { margin-bottom: 0; }
-.set-no { text-align: center; color: var(--muted); font-weight: 650; font-variant-numeric: tabular-nums; }
-.set input {
-  width: 100%;
-  min-width: 0;
-  height: 48px;
-  padding: 0 8px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--bg);
-  font-size: 18px;
-  font-weight: 600;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-.tick {
-  width: 52px;
-  height: 48px;
-  border: 2px solid var(--line);
-  border-radius: 10px;
-  display: grid;
-  place-items: center;
-  color: transparent;
-}
-.tick svg { width: 24px; height: 24px; }
-.tick[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.set.done input { opacity: .65; }
+.set-no { text-align: center; font: 600 20px/1 var(--num); color: var(--soft); }
+.set input { width: 100%; height: 50px; padding: 0 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--field); font: 600 25px/1 var(--num); text-align: center; }
+.set.done input { border-color: transparent; background: transparent; }
+.tick { width: 56px; height: 50px; border: 2px solid var(--line); border-radius: 10px; display: grid; place-items: center; background: var(--field); color: transparent; }
+.tick svg { width: 26px; height: 26px; fill: none; }
+.tick[aria-pressed="true"] { background: var(--day); border-color: var(--day); color: var(--on); }
+.ex-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 14px; margin-top: 6px; }
+.quiet { min-height: 44px; padding: 0; color: var(--soft); font-size: 15px; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
 
-.timer {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: calc(env(safe-area-inset-bottom) + 74px);
-  z-index: 5;
-  padding: 0 12px;
-  pointer-events: none;
-}
-.timer-card {
-  max-width: 536px;
-  margin: 0 auto;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: var(--surface-2);
-  box-shadow: 0 8px 28px rgb(0 0 0 / .35);
-  pointer-events: auto;
-}
+/* Machine drawings */
+.draw, .look svg { width: 100%; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.tube { stroke: light-dark(#8b939a, #7e868d); }
+.padd { stroke: light-dark(#3b4148, #aeb6bd); }
+.move { stroke: var(--part); } .mfill { fill: var(--part); } .hub { fill: var(--stage); }
+.look, .stage { --part: light-dark(var(--day), color-mix(in srgb, var(--day) 45%, var(--day-d))); }
+[data-plate="tue"] :is(.look, .stage) { --part: light-dark(#b98600, #f7c21a); }
+[data-plate="sat"] :is(.look, .stage) { --part: light-dark(#cf2418, #ff9187); }
+.cable { stroke: light-dark(#4d555c, #c9ced2); } .pulley { fill: light-dark(#6b7278, #9aa1a8); }
+.stack { fill: light-dark(#b5bcc2, #4c5359); } .plates { stroke: light-dark(#7f878e, #737b82); stroke-width: 1.5; }
+.floor { stroke: light-dark(#b9c0c5, #474d52); stroke-width: 2; }
+.skin { stroke: #c08458; } .far { stroke: #a86f46; } .arm { stroke: #d99d72; } .sfill { fill: #d99d72; }
+.shirt { stroke: light-dark(#1b2024, #eceef0); } .shirtf { fill: light-dark(#1b2024, #eceef0); stroke: light-dark(#1b2024, #eceef0); stroke-width: 6; }
+
+dialog { width: min(560px, 100%); max-width: 100%; max-height: 94%; margin: auto auto 0; padding: 0; border: 0; border-radius: 22px 22px 0 0; background: var(--bg); color: var(--ink); overflow-y: auto; }
+dialog::backdrop { background: rgb(0 0 0 / .6); }
+.stage { padding: 18px 24px 8px; background: var(--stage); }
+.stage svg { display: block; max-width: 420px; margin: 0 auto; }
+.sheet { padding: 18px 20px calc(env(safe-area-inset-bottom) + 20px); }
+.sheet h2 { font-size: 32px; }
+.sheet h3 { margin-top: 16px; font-size: 16px; font-weight: 700; }
+.sheet ol { margin: 2px 0 0; padding-left: 20px; }
+.sheet li { margin-top: 4px; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 18px; border-radius: 12px; background: var(--stage); color: var(--ink); font-weight: 600; text-decoration: none; }
+.btn.primary { background: var(--day); color: var(--on); }
+.btn:disabled { opacity: .35; cursor: default; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+
+.timer { position: fixed; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 74px); z-index: 5; padding: 0 12px; pointer-events: none; }
+.timer-card { max-width: 596px; margin: 0 auto; padding: 12px 14px; border-radius: 18px; background: var(--day); color: var(--on); box-shadow: 0 8px 28px rgb(0 0 0 / .35); pointer-events: auto; }
 .timer-row { display: flex; align-items: center; gap: 8px; }
-.timer-info { flex: 1; min-width: 0; }
-.timer-label { color: var(--muted); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.timer-time { font-size: 40px; line-height: 1.05; font-weight: 750; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.timer.over .timer-time { color: var(--accent); }
-.timer button { min-width: 62px; min-height: 48px; padding: 0 10px; border-radius: 12px; background: var(--surface); font-weight: 650; }
-.timer button.primary { background: var(--accent); color: var(--on-accent); }
-.timer-bar { height: 5px; margin-top: 10px; border-radius: 3px; background: var(--surface); overflow: hidden; }
-.timer-bar i { display: block; height: 100%; background: var(--accent); }
+.timer-info { flex: 1; }
+.timer-label { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.timer-time { font: 700 46px/1 var(--num); font-variant-numeric: tabular-nums; }
+.timer button { min-width: 64px; min-height: 48px; padding: 0 10px; border-radius: 12px; border: 2px solid var(--on); font-weight: 600; }
+.timer button.primary { background: var(--on); color: var(--day); }
+.timer-bar { height: 5px; margin-top: 10px; border-radius: 3px; background: rgb(0 0 0 / .22); overflow: hidden; }
+.timer-bar i { display: block; height: 100%; background: var(--on); }
 
-.tabs {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 6;
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  padding: 8px 16px calc(env(safe-area-inset-bottom) + 8px);
-  background: var(--bg);
-  border-top: 1px solid var(--line);
-}
-.tab { flex: 1; max-width: 264px; min-height: 48px; border-radius: 12px; font-weight: 650; color: var(--muted); }
-.tab[aria-pressed="true"] { background: var(--surface); color: var(--text); }
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; justify-content: center; gap: 8px; padding: 8px 16px calc(env(safe-area-inset-bottom) + 8px); background: var(--bg); border-top: 1px solid var(--line); }
+.tab { flex: 1; max-width: 290px; min-height: 48px; border-radius: 12px; font-weight: 600; color: var(--soft); }
+.tab[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: inset 0 -3px var(--day); }
 
-.card { margin-bottom: 12px; padding: 14px; border-radius: 16px; background: var(--surface); }
-.card h2 { font-size: 18px; margin-bottom: 10px; }
-.card > p { color: var(--muted); }
-.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.fields label { display: block; color: var(--muted); font-size: 14px; }
-.fields input {
-  display: block;
-  width: 100%;
-  height: 48px;
-  margin-top: 4px;
-  padding: 0 10px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--bg);
-  color: var(--text);
-  font-size: 16px;
-}
-.btn { min-height: 48px; padding: 0 16px; border-radius: 12px; background: var(--surface-2); font-weight: 650; display: inline-flex; align-items: center; justify-content: center; }
-.btn.primary { background: var(--accent); color: var(--on-accent); }
-.btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.big { font-size: 28px; font-weight: 750; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.advice { margin-top: 4px; color: var(--muted); }
+.card h2 { margin-bottom: 10px; }
+.card > p { color: var(--soft); }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.fields label, .paste { display: block; color: var(--soft); font-size: 14px; }
+.fields input, .paste textarea { display: block; width: 100%; height: 48px; margin-top: 4px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--field); color: var(--ink); font-size: 16px; }
+.paste { margin-top: 14px; } .paste textarea { height: 76px; padding: 10px; resize: vertical; }
+.big { font: 700 40px/1.05 var(--num); }
+.advice { margin-top: 4px; color: var(--soft); }
 table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
-th { color: var(--muted); font-size: 13px; font-weight: 600; text-align: left; padding: 0 8px 6px 0; }
-td { padding: 9px 8px 9px 0; border-top: 1px solid var(--line); vertical-align: middle; }
+th { padding: 0 8px 6px 0; color: var(--soft); font-size: 14px; font-weight: 500; text-align: left; }
+td { padding: 9px 8px 9px 0; border-top: 1px solid var(--line); }
 th.num, td.num { text-align: right; padding-right: 0; padding-left: 8px; }
-.del { min-width: 44px; min-height: 40px; color: var(--danger); font-size: 14px; }
-.msg { margin-top: 10px; font-size: 14px; color: var(--notice-text); }
-.warn { margin-bottom: 12px; padding: 12px 14px; border-radius: 12px; background: var(--surface); color: var(--danger); }
-.tip { margin-bottom: 12px; color: var(--muted); font-size: 14px; }
-.swap { min-height: 44px; margin: 6px 0 -8px; padding: 0; color: var(--muted); font-size: 14px; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
+td.num, summary .num { white-space: nowrap; }
+.del { min-width: 44px; min-height: 44px; padding: 0; color: var(--bad); font-size: 14px; }
+.msg { margin-top: 10px; font-weight: 600; color: var(--ink) !important; }
 .week-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
 .week-nav h2 { margin: 0; }
-.week-nav .btn { min-width: 48px; font-size: 22px; }
-.week-nav .btn:disabled { opacity: .35; cursor: default; }
+.week-nav .btn { min-width: 48px; padding: 0; font-size: 22px; }
 .muscles { margin: 14px 0 18px; }
-.muscle { display: grid; grid-template-columns: 82px 1fr 82px; gap: 10px; align-items: center; min-height: 28px; font-size: 14px; font-variant-numeric: tabular-nums; }
-.muscle .meter { margin: 0; }
-.muscle .num, summary .num { text-align: right; color: var(--muted); }
-td.num, summary .num { white-space: nowrap; }
-.sub { color: var(--muted); font-size: 13px; }
-.up { color: var(--accent); font-weight: 650; }
+.muscle { display: grid; grid-template-columns: 82px minmax(0, 1fr) 82px; gap: 10px; align-items: center; min-height: 30px; font-size: 15px; font-variant-numeric: tabular-nums; }
+.meter { height: 12px; border-radius: 6px; background: var(--stage); overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--day); }
+.muscle .num, summary .num { text-align: right; color: var(--soft); }
+.sub { color: var(--soft); font-size: 14px; }
+.up { color: var(--ink-day); font-weight: 700; }
 details { border-top: 1px solid var(--line); }
-summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; font-variant-numeric: tabular-nums; }
-details ul { margin: 0; padding: 0 0 12px; list-style: none; color: var(--muted); font-size: 14px; }
-details li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; font-variant-numeric: tabular-nums; }
+summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; }
+details ul { margin: 0; padding: 0 0 12px; list-style: none; color: var(--soft); font-size: 14px; }
+details li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
 details li span:last-child { text-align: right; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (prefers-reduced-motion: reduce) { .plate .arc { transition: none; } }
 </style>
 </head>
 <body>
-<div class="wrap" id="app"></div>
+<main id="app"></main>
+
+<dialog id="sheet" aria-labelledby="sheetName"></dialog>
 
 <div class="timer" id="timer" role="timer" hidden>
   <div class="timer-card">
@@ -344,14 +286,181 @@ const DAYS = [
 ];
 const restLabel = s => s % 60 ? `${s} s` : `${s / 60} min`;
 
-const pad = n => String(n).padStart(2, '0');
-const dateKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+/* Machine drawings. Each is worked out from joint positions, so one description gives the picture and the movement.
+   Grey is the frame, the day's colour is the part you move. t runs from 0 (start) to 1 (finish). */
+const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+const line = (pts, cls, w) => `<polyline class="${cls}" stroke-width="${w}" points="${pts.map(p => p.map(n => n.toFixed(1)).join()).join(' ')}"/>`;
+const disc = (p, r, cls) => `<circle class="${cls}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r}"/>`;
+const tube = (...pts) => line(pts, 'tube', 6);
+const pad = (...pts) => line(pts, 'padd', 11);
+const move = (...pts) => line(pts, 'move', 5);
+const grip = (p, dx = 0, dy = 7) => line([[p[0] - dx, p[1] - dy], [p[0] + dx, p[1] + dy]], 'move', 7);
+const roller = p => disc(p, 7, 'mfill');
+const cable = (...pts) => line(pts, 'cable', 1.8);
+const pulley = p => disc(p, 5, 'pulley');
+const stack = (x, y = 78) => `<rect class="stack" x="${x}" y="${y}" width="26" height="${162 - y}" rx="2"/>` +
+  Array.from({ length: Math.floor((162 - y) / 9) - 1 }, (_, i) => `<line class="plates" x1="${x + 2}" x2="${x + 24}" y1="${y + 9 + i * 9}" y2="${y + 9 + i * 9}"/>`).join('');
+const dumbbell = (p, upright) => upright
+  ? line([[p[0], p[1] - 9], [p[0], p[1] + 9]], 'move', 4) + line([[p[0] - 5, p[1] - 9], [p[0] + 5, p[1] - 9]], 'move', 7) + line([[p[0] - 5, p[1] + 9], [p[0] + 5, p[1] + 9]], 'move', 7)
+  : line([[p[0] - 9, p[1]], [p[0] + 9, p[1]]], 'move', 4) + line([[p[0] - 9, p[1] - 5], [p[0] - 9, p[1] + 5]], 'move', 7) + line([[p[0] + 9, p[1] - 5], [p[0] + 9, p[1] + 5]], 'move', 7);
+
+// Where an elbow or knee sits between two points, for fixed bone lengths. side picks which way it bends.
+function joint(a, b, l1, l2, side) {
+  const dx = b[0] - a[0], dy = b[1] - a[1];
+  const d = Math.min(Math.hypot(dx, dy) || 1, l1 + l2 - 0.1);
+  const along = (l1 * l1 - l2 * l2 + d * d) / (2 * d);
+  const off = Math.sqrt(Math.max(0, l1 * l1 - along * along)) * side;
+  const len = Math.hypot(dx, dy) || 1;
+  return [a[0] + dx / len * along - dy / len * off, a[1] + dy / len * along + dx / len * off];
+}
+// Side view, facing right. Elbow and knee are worked out unless given.
+function body({ head, s, h, hand, foot, elbow, knee, arm = 1, leg = -1 }, over = '') {
+  const e = elbow || joint(s, hand, 24, 23, arm);
+  const k = knee || joint(h, foot, 34, 36, leg);
+  const toe = [foot[0] + 9, foot[1]];
+  return line([h, k, foot, toe], 'skin', 11) + line([s, h], 'shirt', 17) + disc(head, 9.5, 'sfill') + over + line([s, e, hand], 'arm', 8.5);
+}
+// Front view. Arms are given for the right side and mirrored.
+function front(elbow, hand, { sit = true, top = 0 } = {}) {
+  const m = p => [240 - p[0], p[1]];
+  const legs = sit ? [[129, 116], [138, 126], [138, 160]] : [[127, 108], [130, 134], [130, 160]];
+  const s = [135, 66 + top];
+  return line(legs, 'skin', 11) + line(legs.map(m), 'skin', 11) +
+    `<path class="shirtf" d="M103 ${60 + top}h34l-5 54h-24z"/>` + disc([120, 44 + top], 9.5, 'sfill') +
+    line([s, elbow, hand], 'arm', 8.5) + line([m(s), m(elbow), m(hand)], 'arm', 8.5);
+}
+const flip = p => [240 - p[0], p[1]];
+const SIT = { head: [97, 50], s: [94, 70], h: [98, 111], foot: [138, 160] };
+const chair = tube([30, 163], [170, 163]) + tube([100, 124], [100, 162]) + pad([84, 121], [120, 121]) + pad([82, 112], [78, 62]);
+const seated = stack(28) + tube([62, 162], [62, 28]) + tube([62, 90], [78, 90]) + chair;
+const stand = (x = 92) => ({ head: [x + 2, 42], s: [x, 62], h: [x, 103], knee: [x + 3, 132], foot: [x, 160] });
+const tower = (x, y) => stack(x, 84) + tube([x + 13, 162], [x + 13, 12]) + tube([x + 13, 12], [x + 13 + (x > 120 ? -20 : 20), 12]) + (y ? pulley([x + (x > 120 ? 2 : 24), y]) : '');
+const sled = t => { const f = mix([119, 101], [140, 86], t); return f; };
+const bench = pad([58, 128], [132, 128]) + tube([74, 134], [74, 162]) + tube([122, 134], [122, 162]);
+const slope = pad([72, 74], [100, 122]) + pad([100, 126], [128, 126]) + tube([104, 132], [104, 162]) + tube([80, 162], [130, 162]);
+const mat = '<rect class="stack" x="40" y="160" width="160" height="5" rx="2"/>';
+
+const DRAW = {
+  'chest-press': t => { const p = mix([110, 80], [138, 77], t); return seated + body({ ...SIT, hand: p }, move([66, 30], [p[0] + 4, 38], p) + grip(p)); },
+  'incline-machine': t => { const p = mix([104, 72], [121, 46], t);
+    return stack(24) + tube([56, 162], [56, 24]) + tube([30, 163], [170, 163]) + tube([102, 126], [102, 162]) + pad([90, 121], [124, 121]) + pad([88, 112], [70, 62]) +
+      body({ head: [80, 52], s: [84, 72], h: [100, 111], foot: [140, 160], hand: p }, move([58, 28], [p[0] + 2, p[1] - 20], p) + grip(p, 4, 6)); },
+  'pec-deck': t => { const e = mix([158, 74], [140, 84], t), p = mix([172, 58], [127, 70], t);
+    return tube([120, 162], [120, 16]) + tube([70, 163], [170, 163]) + stack(200, 70) + tube([120, 18], [213, 18], [213, 70]) + pad([120, 58], [120, 108]) + pad([102, 122], [138, 122]) +
+      front(e, p) + [p, flip(p)].map(q => move([q[0] > 120 ? 134 : 106, 20], [q[0], 26], q) + line([[q[0], q[1] - 6], [q[0], q[1] + 18]], 'move', 10)).join(''); },
+  'reverse-pec': t => { const e = mix([140, 82], [160, 72], t), p = mix([127, 70], [178, 68], t);
+    return tube([120, 162], [120, 16]) + tube([70, 163], [170, 163]) + stack(200, 70) + tube([120, 18], [213, 18], [213, 70]) + pad([102, 122], [138, 122]) +
+      front(e, p) + line([[120, 72], [120, 100]], 'padd', 20) + [p, flip(p)].map(q => move([q[0] > 120 ? 134 : 106, 20], [q[0], 26], q) + grip(q)).join(''); },
+  'dip-machine': t => { const p = mix([106, 90], [103, 114], t); return seated + body({ ...SIT, hand: p }, move([150, 132], [136, p[1]], p) + tube([150, 162], [150, 132])); },
+  'db-bench': t => { const p = mix([92, 100], [84, 74], t); return bench + body({ head: [62, 113], s: [82, 116], h: [122, 117], foot: [148, 160], hand: p, arm: -1 }) + dumbbell(p); },
+  'incline-db-press': t => { const p = mix([104, 74], [92, 42], t); return slope + body({ head: [78, 62], s: [86, 82], h: [106, 116], foot: [144, 160], hand: p }) + dumbbell(p); },
+  'cable-fly': t => { const e = mix([158, 76], [148, 84], t), p = mix([180, 66], [124, 88], t);
+    return stack(14, 84) + stack(200, 84) + tube([27, 84], [27, 12], [213, 12], [213, 84]) + pulley([40, 34]) + pulley([200, 34]) + cable([200, 34], p) + cable([40, 34], flip(p)) + front(e, p, { sit: false }) + grip(p) + grip(flip(p)); },
+  'ab-crunch': t => { const s = mix([94, 70], [116, 80], t), head = mix([97, 50], [131, 66], t), p = mix([112, 58], [138, 82], t);
+    return seated + body({ ...SIT, s, head, hand: p }, move([66, 46], mix([96, 34], [130, 44], t), p) + grip(p)) + roller([136, 150]); },
+  'cable-crunch': t => { const s = mix([98, 88], [122, 110], t), head = mix([106, 70], [138, 122], t), p = mix([116, 72], [142, 108], t);
+    return tower(196, 26) + mat + cable([198, 26], p) + body({ head, s, h: [94, 128], hand: p, knee: [106, 156], foot: [72, 157] }) + line([[p[0], p[1] - 6], [p[0], p[1] + 8]], 'move', 5); },
+  'knee-raise': t => tube([58, 162], [58, 12], [182, 12], [182, 162]) + tube([40, 163], [76, 163]) + tube([164, 163], [200, 163]) + line([[92, 12], [148, 12]], 'move', 7) +
+    body({ head: [126, 42], s: [120, 57], h: mix([120, 98], [123, 97], t), hand: [118, 13], elbow: [115, 35], knee: mix([122, 126], [152, 86], t), foot: mix([112, 150], [146, 118], t) }),
+  'reverse-crunch': t => mat + body({ head: [62, 148], s: [82, 151], h: mix([122, 151], [118, 142], t), hand: [118, 156], elbow: [102, 156], knee: mix([142, 122], [112, 110], t), foot: mix([172, 132], [134, 90], t) }),
+  'plank': () => mat + body({ head: [56, 118], s: [74, 128], h: [114, 137], knee: [146, 146], foot: [180, 154], elbow: [74, 154], hand: [96, 155] }),
+  'pulldown': t => { const p = mix([111, 28], [111, 68], t);
+    return stack(28) + tube([41, 78], [41, 10], [111, 10]) + tube([30, 163], [170, 163]) + tube([100, 124], [100, 162]) + pad([84, 121], [120, 121]) + tube([146, 162], [146, 98]) + pad([126, 98], [140, 98]) + pulley([111, 12]) + cable([111, 14], p) +
+      body({ ...SIT, hand: p }, line([[p[0] - 24, p[1] + 5], [p[0] - 16, p[1]], [p[0] + 16, p[1]], [p[0] + 24, p[1] + 5]], 'move', 5)); },
+  'pulldown-neutral': t => { const p = mix([111, 30], [109, 70], t);
+    return stack(28) + tube([41, 78], [41, 10], [111, 10]) + tube([30, 163], [170, 163]) + tube([100, 124], [100, 162]) + pad([84, 121], [120, 121]) + tube([146, 162], [146, 98]) + pad([126, 98], [140, 98]) + pulley([111, 12]) + cable([111, 14], [p[0], p[1] - 14]) +
+      body({ ...SIT, hand: p }, line([[p[0] - 8, p[1] + 4], [p[0], p[1] - 14], [p[0] + 8, p[1] + 4], [p[0] - 8, p[1] + 4]], 'move', 5)); },
+  'seated-row': t => { const s = mix([82, 77], [76, 76], t), p = mix([124, 94], [94, 100], t);
+    return stack(200, 84) + tube([213, 84], [213, 70], [176, 70], [176, 162]) + tube([40, 163], [220, 163]) + pad([58, 128], [100, 128]) + tube([78, 134], [78, 162]) + line([[150, 118], [158, 150]], 'tube', 8) + pulley([174, 98]) + cable([172, 98], p) +
+      body({ head: [s[0] + 3, s[1] - 20], s, h: [78, 118], hand: p, foot: [146, 138], leg: -1 }) + grip(p); },
+  'db-row': t => { const p = mix([132, 126], [118, 98], t);
+    return pad([124, 128], [196, 128]) + tube([140, 134], [140, 162]) + tube([182, 134], [182, 162]) + line([[134, 84], [150, 104], [156, 122]], 'far', 8) +
+      body({ head: [154, 74], s: [136, 82], h: [96, 92], hand: p, foot: [98, 160], arm: 1 }) + dumbbell(p); },
+  'shoulder-press': t => { const p = mix([108, 62], [101, 25], t); return seated + body({ ...SIT, hand: p }, move([64, 44], [88, p[1] - 6], p) + grip(p, 7, 0)); },
+  'db-shoulder-press': t => { const e = mix([154, 82], [148, 46], t), p = mix([154, 56], [136, 24], t);
+    return pad([120, 58], [120, 108]) + pad([102, 122], [138, 122]) + tube([120, 128], [120, 162]) + tube([90, 163], [150, 163]) + front(e, p) + dumbbell(p) + dumbbell(flip(p)); },
+  'lateral-raise': t => { const e = mix([143, 88], [160, 70], t), p = mix([146, 110], [184, 66], t); return front(e, p, { sit: false }) + dumbbell(p) + dumbbell(flip(p)); },
+  'lateral-machine': t => { const e = mix([144, 90], [162, 68], t), p = mix([134, 104], [150, 86], t);
+    return tube([120, 162], [120, 16]) + tube([70, 163], [170, 163]) + stack(200, 70) + tube([120, 18], [213, 18], [213, 70]) + pad([120, 58], [120, 108]) + pad([102, 122], [138, 122]) + front(e, p) +
+      [e, flip(e)].map(q => move([q[0] > 120 ? 146 : 94, 44], [q[0] + (q[0] > 120 ? 14 : -14), q[1] - 8], q) + roller([q[0] + (q[0] > 120 ? 7 : -7), q[1]])).join(''); },
+  'face-pull': t => { const p = mix([134, 46], [106, 46], t); return tower(196, 40) + cable([198, 40], p) + body({ ...stand(90), hand: p, arm: -1 }) + line([[p[0] - 3, p[1] - 8], [p[0] + 8, p[1]], [p[0] - 3, p[1] + 8]], 'move', 5); },
+  'curl-machine': t => { const p = mix([138, 100], [116, 66], t), e = [115, 90];
+    return stack(200, 84) + tube([213, 84], [213, 60], [160, 60], [160, 162]) + tube([60, 163], [220, 163]) + tube([92, 124], [92, 162]) + pad([76, 121], [110, 121]) + tube([124, 106], [124, 162]) + pad([106, 92], [134, 112]) +
+      body({ head: [97, 50], s: [93, 72], h: [92, 111], foot: [134, 160], elbow: e, hand: p }) + move(e, p) + grip(p, 6, 3); },
+  'db-curl': t => { const p = mix([98, 108], [112, 68], t); return body({ ...stand(), elbow: [92, 87], hand: p }) + dumbbell(p); },
+  'hammer-curl': t => { const p = mix([98, 108], [112, 68], t); return body({ ...stand(), elbow: [92, 87], hand: p }) + dumbbell(p, true); },
+  'incline-curl': t => { const p = mix([90, 128], [110, 92], t); return slope + body({ head: [78, 62], s: [86, 82], h: [106, 116], foot: [144, 160], elbow: [87, 106], hand: p }) + dumbbell(p); },
+  'pushdown': t => { const p = mix([118, 76], [108, 108], t); return tower(170, 0) + tube([163, 12], [124, 12]) + pulley([122, 16]) + cable([122, 18], p) + body({ ...stand(), elbow: [95, 87], hand: p }) + line([[p[0] - 10, p[1] + 4], [p[0], p[1]], [p[0] + 10, p[1] + 4]], 'move', 5); },
+  'overhead-ext': t => { const p = mix([84, 38], [134, 26], t); return tower(18, 60) + cable([42, 60], p) + body({ head: [102, 44], s: [100, 64], h: [92, 104], knee: [95, 132], foot: [92, 160], elbow: mix([112, 42], [114, 40], t), hand: p }) + line([[p[0] - 4, p[1] - 6], [p[0] + 4, p[1] + 6]], 'move', 6); },
+  'leg-press': t => { const f = sled(t);
+    return tube([30, 163], [210, 163]) + tube([96, 162], [206, 78], [206, 162]) + pad([96, 140], [44, 108]) + tube([70, 130], [70, 162]) +
+      body({ head: [44, 86], s: [58, 100], h: [90, 124], hand: [92, 136], foot: f, leg: -1 }, '') + move([f[0] - 8, f[1] - 18], [f[0] + 18, f[1] + 18]) + move([f[0] + 5, f[1]], [f[0] + 30, f[1] - 18]) + disc([f[0] + 32, f[1] - 19], 17, 'mfill') + disc([f[0] + 32, f[1] - 19], 5, 'hub'); },
+  'calf-press': t => { const f = mix([140, 90], [147, 85], t);
+    return tube([30, 163], [210, 163]) + tube([96, 162], [206, 78], [206, 162]) + pad([96, 140], [44, 108]) + tube([70, 130], [70, 162]) +
+      body({ head: [44, 86], s: [58, 100], h: [90, 124], hand: [92, 136], foot: f, leg: -1 }, '') + move([f[0] - 8, f[1] - 18], [f[0] + 18, f[1] + 18]) + move([f[0] + 5, f[1]], [f[0] + 28, f[1] - 16]) + disc([f[0] + 32, f[1] - 19], 17, 'mfill') + disc([f[0] + 32, f[1] - 19], 5, 'hub'); },
+  'hack-squat': t => { const h = mix([128, 116], [112, 90], t), s = [h[0] - 21, h[1] - 36];
+    return tube([54, 20], [128, 148]) + tube([30, 163], [200, 163]) + tube([54, 20], [54, 162]) + line([[142, 160], [184, 146]], 'tube', 8) + line([[h[0] - 9, h[1] + 8], [s[0] - 11, s[1] - 6]], 'move', 10) + move([s[0] - 8, s[1] - 14], [s[0] + 12, s[1] - 12]) +
+      body({ head: [s[0] - 4, s[1] - 19], s, h, foot: [154, 146], hand: [s[0] + 14, s[1] - 2], elbow: [s[0] + 14, s[1] + 18], leg: -1 }) + disc([s[0] - 28, s[1] + 22], 15, 'mfill') + disc([s[0] - 28, s[1] + 22], 5, 'hub'); },
+  'leg-curl': t => { const a = (-8 + 98 * t) * Math.PI / 180, f = [132 + 34 * Math.cos(a), 112 + 34 * Math.sin(a)];
+    return seated + move([132, 112], f) + body({ ...SIT, hand: [118, 98], knee: [132, 111], foot: f }) + pad([116, 98], [130, 98]) + roller([f[0] - 6, f[1] + 9]); },
+  'leg-ext': t => { const a = (92 - 92 * t) * Math.PI / 180, f = [132 + 36 * Math.cos(a), 112 + 36 * Math.sin(a)];
+    return seated + move([132, 112], f) + body({ ...SIT, hand: [106, 116], knee: [132, 111], foot: f }) + roller([f[0] + 4, f[1] - 9]); },
+  'db-rdl': t => { const s = mix([92, 62], [128, 82], t), h = mix([92, 103], [82, 100], t), p = [s[0] + 6, s[1] + 45]; return body({ head: mix([94, 42], [146, 72], t), s, h, knee: [97, 131], foot: [94, 160], hand: p }) + dumbbell(p); },
+  'calf-machine': t => { const y = 6 - 9 * t;
+    return stack(28) + tube([41, 78], [41, 20], [60, 20]) + tube([30, 163], [170, 163]) + '<rect class="stack" x="96" y="154" width="40" height="9" rx="2"/>' + move([60, 22], [84, 44 + y], [104, 50 + y]) +
+      body({ head: [104, 30 + y], s: [100, 52 + y], h: [100, 92 + y], knee: [103, 122 + y], foot: [98, 150 + y * 0.7], hand: [118, 62 + y], elbow: [116, 80 + y] }) + line([[90, 45 + y], [108, 45 + y]], 'move', 9); },
+};
+const drawing = (id, t, extra = '') => `<svg viewBox="0 0 240 172" ${extra}><line class="floor" x1="6" x2="234" y1="167" y2="167"/>${DRAW[id](t)}</svg>`;
+
+// look: how to spot it in the gym. how: what to do on it.
+const GUIDE = {
+  'chest-press': ['A seat with a tall back pad and two handles at chest height.', 'Set the seat so the handles line up with the middle of your chest.', 'Push until your arms are almost straight, then come back slowly.'],
+  'incline-machine': ['Like the chest press, but the back pad leans back and the handles go up at an angle.', 'Set the seat so the handles start at your upper chest.', 'Push up and forward, then lower slowly.'],
+  'pec-deck': ['A seat with two tall pads or handles, one out to each side.', 'Sit with your elbows just under shoulder height.', 'Bring the handles together in front of your chest, squeeze, then open slowly.'],
+  'reverse-pec': ['Usually the same machine as the pec deck. You sit the other way round, facing the pad.', 'Put your chest on the pad and hold the handles in front of you.', 'Open your arms out wide, then come back slowly.'],
+  'dip-machine': ['A seat with two handles beside your hips that push down.', 'Lean forward a little, elbows bent.', 'Push the handles down until your arms are almost straight, then let them rise slowly.'],
+  'db-bench': ['A flat bench and two dumbbells.', 'Lie back with the dumbbells beside your chest.', 'Press up until your arms are almost straight, then lower slowly.'],
+  'incline-db-press': ['An adjustable bench set to about 30 degrees, and two dumbbells.', 'Start with the dumbbells beside your upper chest.', 'Press up, then lower slowly.'],
+  'cable-fly': ['The big frame with a cable tower on each side.', 'Set both pulleys around shoulder height or higher and take one step forward.', 'Bring your hands together in front of you with elbows slightly bent, then open slowly.'],
+  'ab-crunch': ['A seat with handles or a pad up by your shoulders and often a roller for your feet.', 'Hold the handles and tuck your feet in if there is a roller.', 'Curl your chest toward your hips, then come back slowly.'],
+  'cable-crunch': ['A cable tower with the pulley at the top and a rope attached.', 'Kneel facing it and hold the rope beside your head.', 'Keep your hips still and curl your elbows toward your thighs.'],
+  'knee-raise': ['A pull-up bar, or the tall stand with arm pads and no seat.', 'Hang or rest on the arm pads with your legs down.', 'Lift your knees toward your chest without swinging, then lower slowly.'],
+  'reverse-crunch': ['No machine. Use a mat.', 'Lie on your back with your knees bent and feet off the floor.', 'Pull your knees in and lift your hips a little, then lower slowly.'],
+  'plank': ['No machine. Use a mat.', 'Put your elbows under your shoulders and go up on your toes.', 'Hold one straight line from head to heels and keep breathing.'],
+  'pulldown': ['A seat with a thigh pad and a long bar hanging above it.', 'Lock your thighs under the pad and hold the bar a bit wider than your shoulders.', 'Pull the bar to your upper chest, then let it rise slowly.'],
+  'pulldown-neutral': ['The same machine as the lat pulldown, with a handle where your palms face each other.', 'Clip on the V-shaped handle and lock your thighs under the pad.', 'Pull it to your upper chest, then let it rise slowly.'],
+  'seated-row': ['A low bench with a foot plate and a cable handle in front.', 'Feet on the plate, knees soft, chest up.', 'Pull the handle to your stomach, then let your arms go long again.'],
+  'db-row': ['A flat bench and one dumbbell.', 'Rest one hand on the bench and keep your back flat.', 'Pull the dumbbell to your hip, then lower it slowly. Do both sides.'],
+  'shoulder-press': ['A seat with a back pad and two handles beside your shoulders.', 'Set the seat so the handles start at shoulder height.', 'Press straight up until your arms are almost straight, then lower slowly.'],
+  'db-shoulder-press': ['An upright bench and two dumbbells.', 'Hold the dumbbells beside your shoulders with your back on the pad.', 'Press up, then lower slowly.'],
+  'lateral-raise': ['Two light dumbbells, standing.', 'Let your arms hang beside you with elbows slightly bent.', 'Lift out to the sides up to shoulder height, then lower slowly.'],
+  'lateral-machine': ['A seat with a pad beside each upper arm.', 'Put your arms against the inside of the pads.', 'Push the pads out and up to shoulder height, then lower slowly.'],
+  'face-pull': ['A cable tower with a rope, pulley at about face height.', 'Hold the rope ends and step back until your arms are straight.', 'Pull the rope to your face with your elbows high, then go back slowly.'],
+  'curl-machine': ['A seat with a sloped pad in front for the backs of your arms.', 'Line your elbows up with the point where the machine turns.', 'Curl the handles up, then lower until your arms are almost straight.'],
+  'db-curl': ['Two dumbbells, standing.', 'Palms face forward and elbows stay by your sides.', 'Curl up without swinging, then lower slowly.'],
+  'hammer-curl': ['Two dumbbells, standing.', 'Palms face each other, like holding a hammer.', 'Curl up without swinging, then lower slowly.'],
+  'incline-curl': ['A bench leaning back and two dumbbells.', 'Sit back and let your arms hang straight down.', 'Curl up without moving your elbows forward, then lower slowly.'],
+  'pushdown': ['A cable tower with the pulley at the top and a short bar or rope.', 'Stand close with your elbows by your sides.', 'Push down until your arms are straight, then let it rise slowly.'],
+  'overhead-ext': ['A cable tower with a rope. You face away from it.', 'Hold the rope behind your head with your elbows pointing forward.', 'Straighten your arms, then bend slowly.'],
+  'leg-press': ['A big sled with a wide foot plate. You sit low and lean back.', 'Put your feet hip-width in the middle of the plate.', 'Push until your legs are almost straight, then lower slowly. Never lock your knees.'],
+  'hack-squat': ['A sloped sled with shoulder pads. You stand on it and lean back.', 'Shoulders under the pads, feet hip-width on the plate.', 'Bend your knees as low as feels comfortable, then push back up.'],
+  'leg-curl': ['A seat with a pad over your thighs and a roller behind your ankles.', 'Line your knees up with the point where the machine turns.', 'Pull the roller down and under you, then let it come back slowly.'],
+  'leg-ext': ['A seat with a roller in front of your ankles.', 'Line your knees up with the point where the machine turns.', 'Straighten your legs, hold for a second, then lower slowly.'],
+  'db-rdl': ['Two dumbbells, standing.', 'Hold them in front of your thighs with your knees slightly bent.', 'Push your hips back with a flat back until you feel your hamstrings, then stand up.'],
+  'calf-press': ['The leg press again, using only your feet.', 'Put the balls of your feet on the bottom edge of the plate, legs almost straight.', 'Push with your toes, pause, then let your heels come back.'],
+  'calf-machine': ['A step with shoulder pads above it.', 'Balls of your feet on the step, shoulders under the pads.', 'Rise onto your toes, pause, then lower your heels as far as they go.'],
+};
+const PHOTO_WORDS = { 'chest-press': 'seated chest press machine', 'cable-fly': 'cable crossover machine fly', 'pulldown-neutral': 'lat pulldown v bar handle', 'knee-raise': 'captains chair hanging knee raise', 'calf-press': 'calf press on leg press machine', 'overhead-ext': 'cable overhead triceps extension', 'pushdown': 'cable triceps pushdown', 'reverse-pec': 'reverse pec deck machine', 'seated-row': 'seated cable row machine', 'dip-machine': 'seated dip machine' };
+const photosUrl = id => `https://www.google.com/search?udm=2&q=${encodeURIComponent((PHOTO_WORDS[id] || LIB[id].name) + ' gym')}`;
+
+const two = n => String(n).padStart(2, '0');
+const dateKey = d => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
 const parseDate = key => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d); };
 const today = () => dateKey(new Date());
 const shortDate = key => parseDate(key).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
 const num = v => { const n = parseFloat(String(v).replace(',', '.')); return Number.isFinite(n) ? n : null; };
 const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const clock = s => `${Math.floor(s / 60)}:${pad(s % 60)}`;
+const clock = s => `${Math.floor(s / 60)}:${two(s % 60)}`;
 
 let storageOk = true;
 const readStore = key => {
@@ -389,13 +498,178 @@ function cleanData(raw) {
   return { sessions, body, swaps, lastBackup };
 }
 
-let data = cleanData(readStore(STORE_KEY)) || { sessions: {}, body: [], swaps: {}, lastBackup: '' };
-const save = () => writeStore(STORE_KEY, data);
-// Asks the browser not to clear the logs when the phone runs low on space.
-if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+/* Saving. Opened as a Claude page, logs live in the page's own database, tied to the account, so closing the
+   browser or clearing it loses nothing. This browser also keeps a copy, which covers bad signal in the gym.
+   Opened anywhere else (GitHub Pages), there is only the browser copy. */
+const DIRTY_KEY = 'gymTracker.unsaved';
+const inClaude = !!(window.claude && window.claude.use);
+const emptyData = () => ({ sessions: {}, body: [], swaps: {}, lastBackup: '' });
+const cached = cleanData(readStore(STORE_KEY));
+let data = cached || emptyData();
+
+// What still has to reach the account: "s/<session>/<exercise>", "b/<date>" or "swaps", each with a change number.
+let dirty = (cached && readStore(DIRTY_KEY)) || {};
+for (const t of Object.keys(dirty)) if (t[0] === 's' && t !== 'swaps' && !(data.sessions[t.split('/')[1]] || {})[t.split('/')[2]]) delete dirty[t];
+let changeNo = Math.max(0, ...Object.values(dirty).map(Number).filter(Number.isFinite));
+const cloud = { db: null, state: inClaude ? 'loading' : 'local', ready: false, late: false, sessions: null, body: null, swaps: null, flushing: false, wait: 0 };
+
+const docId = key => key.replace('|', '_');
+const hasLogs = () => Object.keys(data.sessions).length > 0 || data.body.length > 0;
+
+function save(...changed) {
+  const kept = writeStore(STORE_KEY, data);
+  if (!inClaude) return kept;
+  changed.forEach(token => { dirty[token] = ++changeNo; });
+  writeStore(DIRTY_KEY, dirty);
+  queueFlush();
+  return kept;
+}
+
+let flushTimer = 0;
+const queueFlushNow = () => { if (inClaude) queueFlush(0); };
+function queueFlush(delay = 500) {
+  clearTimeout(flushTimer);
+  flushTimer = setTimeout(flush, delay);
+  drawStatus();
+}
+
+const docFor = token => token === 'swaps' ? 'state/swaps'
+  : token.startsWith('b/') ? `body/${token.slice(2)}` : `sessions/${docId(token.split('/')[1])}`;
+function bodyFor(token) {
+  if (token === 'swaps') return { swaps: data.swaps };
+  if (token.startsWith('b/')) return data.body.find(e => e.date === token.slice(2)) || null;
+  const key = token.split('/')[1];
+  const [date, day] = key.split('|');
+  return { date, day, exercises: data.sessions[key] };
+}
+
+// One document at a time. Nothing is written until the account's copy has been read once, so an old phone copy can't wipe it.
+async function flush() {
+  if (!cloud.db || !cloud.ready || cloud.flushing) return;
+  cloud.flushing = true;
+  drawStatus();
+  try {
+    let tokens;
+    while ((tokens = Object.keys(dirty)).length) {
+      const path = docFor(tokens[0]);
+      const sent = tokens.filter(t => docFor(t) === path).map(t => [t, dirty[t]]);
+      const body = bodyFor(tokens[0]);
+      const ref = cloud.db.doc(path);
+      if (body) await ref.set(JSON.parse(JSON.stringify(body)));
+      else await ref.delete();
+      sent.forEach(([t, n]) => { if (dirty[t] === n) delete dirty[t]; });
+      writeStore(DIRTY_KEY, dirty);
+    }
+    cloud.wait = 0;
+    cloud.state = 'saved';
+  } catch (err) {
+    cloud.state = err && err.code === 'quota_exceeded' ? 'full' : 'offline';
+    cloud.wait = Math.min(60000, (cloud.wait || 2500) * 2);
+    clearTimeout(flushTimer);
+    flushTimer = setTimeout(flush, cloud.wait);
+  }
+  cloud.flushing = false;
+  drawStatus();
+}
+
+// The account's copy wins, except for changes made here that haven't been sent yet.
+function takeCloud() {
+  if (!cloud.sessions || !cloud.body || !cloud.swaps) return;
+  const next = { sessions: {}, body: [], swaps: cloud.swaps, lastBackup: data.lastBackup };
+  for (const doc of cloud.sessions) next.sessions[`${doc.date}|${doc.day}`] = { ...doc.exercises };
+  const body = new Map(cloud.body.map(e => [e.date, e]));
+  for (const token of Object.keys(dirty)) {
+    if (token === 'swaps') next.swaps = data.swaps;
+    else if (token.startsWith('b/')) {
+      const entry = bodyFor(token);
+      if (entry) body.set(entry.date, entry); else body.delete(token.slice(2));
+    } else {
+      const [, key, id] = token.split('/');
+      if (data.sessions[key] && data.sessions[key][id]) (next.sessions[key] = next.sessions[key] || {})[id] = data.sessions[key][id];
+    }
+  }
+  next.body = [...body.values()];
+  const cleaned = cleanData(next);
+  const first = !cloud.ready;
+  cloud.ready = true;
+  const changed = JSON.stringify(sorted(cleaned)) !== JSON.stringify(sorted(data));
+  data = cleaned;
+  writeStore(STORE_KEY, data);
+  if (first) { cloud.state = 'saved'; queueFlush(0); }
+  if (first || changed) renderWhenIdle();
+}
+const sorted = v => Array.isArray(v) ? v.map(sorted) : v && typeof v === 'object'
+  ? Object.fromEntries(Object.keys(v).sort().map(k => [k, sorted(v[k])])) : v;
+
+async function connect() {
+  if (!inClaude) return;
+  const lateTimer = setTimeout(() => { cloud.late = true; if (!cloud.ready) { cloud.state = 'offline'; renderWhenIdle(); } }, 10000);
+  let db = null;
+  try { db = await window.claude.use('db'); } catch { db = null; }
+  if (!db) { clearTimeout(lateTimer); cloud.late = true; cloud.state = 'none'; renderWhenIdle(); return; }
+  cloud.db = db;
+  const lost = () => { cloud.late = true; cloud.state = 'none'; cloud.db = null; renderWhenIdle(); };
+  const listen = (ref, take) => ref.onSnapshot(snap => {
+    if (snap.metadata.fromCache) return;
+    take(snap);
+    takeCloud();
+    if (cloud.ready) clearTimeout(lateTimer);
+  }, lost);
+  listen(db.collection('sessions'), s => { cloud.sessions = s.docs.map(d => d.data()); });
+  listen(db.collection('body'), s => { cloud.body = s.docs.map(d => d.data()); });
+  listen(db.doc('state/swaps'), s => { cloud.swaps = (s.exists && s.data().swaps) || {}; });
+}
+
+const STATUS = {
+  loading: 'Loading your logs…',
+  saved: 'Saved to your Claude account',
+  saving: 'Saving…',
+  offline: 'No connection. Kept on this phone and sent when you\'re back online',
+  full: 'Storage is full, so new logs aren\'t saved to your account',
+  none: 'Can\'t reach your account. Logs are only on this phone for now',
+  local: 'Saved in this browser only',
+};
+function drawStatus() {
+  const el = document.getElementById('status');
+  if (!el) return;
+  const state = cloud.state === 'saved' && Object.keys(dirty).length ? 'saving' : cloud.state;
+  el.dataset.state = state;
+  el.textContent = STATUS[state];
+}
+
+// Never redraws under a field that's being typed in.
+let renderDue = false;
+const typing = () => { const el = document.activeElement; return !!(el && el.closest && el.closest('#app') && el.matches('input, textarea')); };
+function renderWhenIdle() { if (typing()) { renderDue = true; drawStatus(); } else render(); }
+document.addEventListener('focusout', () => setTimeout(() => { if (renderDue && !typing()) render(); }, 0));
+
+// Adds a backup to what's here. Where both have the same workout, the one with more sets done stays.
+function mergeBackup(backup) {
+  const changed = [];
+  const done = rows => (rows || []).filter(r => r.done).length;
+  for (const [key, session] of Object.entries(backup.sessions)) {
+    for (const [id, rows] of Object.entries(session)) {
+      const mine = data.sessions[key] && data.sessions[key][id];
+      if (mine && done(mine) >= done(rows)) continue;
+      (data.sessions[key] = data.sessions[key] || {})[id] = rows;
+      changed.push(`s/${key}/${id}`);
+    }
+  }
+  for (const entry of backup.body) {
+    if (data.body.some(e => e.date === entry.date)) continue;
+    data.body.push(entry);
+    changed.push(`b/${entry.date}`);
+  }
+  if (!Object.keys(data.swaps).length && Object.keys(backup.swaps).length) { data.swaps = backup.swaps; changed.push('swaps'); }
+  save(...changed);
+  return new Set(changed.filter(c => c.startsWith('s/')).map(c => c.split('/')[1])).size;
+}
+
+// Outside Claude, ask the browser not to clear the logs when the phone runs low on space.
+if (!inClaude && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
 const todayIndex = () => { const i = new Date().getDay() - 1; return i >= 0 && i < DAYS.length ? i : -1; };
-let view = { tab: 'workout', day: Math.max(todayIndex(), 0), week: '' };
+let view = { tab: 'workout', day: Math.max(todayIndex(), 0), week: '', draft: {} };
 let message = '';
 let shareMessage = '';
 
@@ -504,7 +778,7 @@ function storeRows(exercise, dayId, rows) {
   const key = sessionKey(dayId);
   if (!data.sessions[key]) data.sessions[key] = {};
   data.sessions[key][exercise.id] = rows;
-  save();
+  save(`s/${key}/${exercise.id}`);
 }
 
 const TICK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -530,22 +804,24 @@ function exerciseCard(exercise, day) {
   const notable = ['raise', 'drop', 'ease'].includes(target.kind);
   return `<section class="ex">
     <div class="ex-top">
+      <button type="button" class="look" data-look="${exercise.id}" aria-label="How ${esc(exercise.name)} looks">${drawing(exercise.id, 1, 'aria-hidden="true"')}<span>See how</span></button>
       <div>
         <h2>${esc(exercise.name)}</h2>
-        <div class="ex-meta">${exercise.sets} × ${exercise.lo}-${exercise.hi}${exercise.unit === 'sec' ? ' s' : ''} · ${esc(exercise.works.join(', '))}</div>
+        <p class="meta">${exercise.sets} × ${exercise.lo}-${exercise.hi}${exercise.unit === 'sec' ? ' s' : ''} · ${esc(exercise.works[0])}</p>
+        ${last ? `<p class="last">${shortDate(last.date)}: ${esc(setText(exercise, last.rows))}</p>` : ''}
       </div>
-      <button type="button" class="rest-btn" data-rest="${exercise.id}" aria-label="Start ${restLabel(exercise.rest)} rest">Rest ${restLabel(exercise.rest)}</button>
     </div>
-    ${last ? `<p class="last">Last (${shortDate(last.date)}): ${esc(setText(exercise, last.rows))}</p>` : ''}
-    ${exercise.cue ? `<p class="cue">${esc(exercise.cue)}</p>` : ''}
-    ${target.text ? `<p class="${notable ? 'earned' : 'cue'}">${esc(target.text)}</p>` : ''}
+    ${target.text ? `<p class="target ${notable ? 'big-news' : ''}">${esc(target.text)}</p>` : ''}
     <div class="sets">
       <div class="labels ${exercise.weighted ? '' : 'no-weight'}" aria-hidden="true">
-        <span>Set</span>${exercise.weighted ? '<span>kg</span>' : ''}<span>${exercise.unit === 'sec' ? 'Seconds' : 'Reps'}</span><span></span>
+        <span></span>${exercise.weighted ? '<span>kg</span>' : ''}<span>${exercise.unit === 'sec' ? 'Seconds' : 'Reps'}</span><span>Done</span>
       </div>
       ${rows.map((row, i) => setRow(exercise, row, i)).join('')}
     </div>
-    ${other ? `<button type="button" class="swap" data-swap="${exercise.slot}">Swap for ${esc(other.name.replace(/^[A-Z](?=[a-z])/, c => c.toLowerCase()))}</button>` : ''}
+    <div class="ex-foot">
+      ${other ? `<button type="button" class="quiet" data-swap="${exercise.slot}">Swap for ${esc(other.name.replace(/^[A-Z](?=[a-z])/, c => c.toLowerCase()))}</button>` : '<span></span>'}
+      <button type="button" class="quiet" data-rest="${exercise.id}">Rest ${restLabel(exercise.rest)}</button>
+    </div>
   </section>`;
 }
 
@@ -566,17 +842,31 @@ function workoutView() {
   const pills = DAYS.map((d, i) =>
     `<button type="button" class="day ${i === idx ? 'today' : ''}" aria-pressed="${i === view.day}" data-day="${i}"${i === idx ? ' aria-label="' + d.label + ', today"' : ''}>${d.label}</button>`
   ).join('');
-  return `<div class="days" role="group" aria-label="Workout day">${pills}</div>
-    <header class="head">
-      <h1>${esc(day.title)}</h1>
-      <div class="count">${done} of ${total} sets done</div>
-      <div class="meter"><i style="width:${total ? (done / total) * 100 : 0}%"></i></div>
-    </header>
-    ${day.note ? `<div class="banner">${esc(day.note)}</div>` : ''}
-    <p class="tip">Warm up with one easy set at about half the weight on the first two machines.</p>
-    ${idx === -1 ? '<div class="banner">Today is a rest day. Pick a day above if you want to train anyway.</div>' : ''}
-    ${done === total ? `<div class="banner">Workout done. ${ups ? `Next time ${ups} ${ups === 1 ? 'exercise goes' : 'exercises go'} up.` : 'Eat well and recover.'}</div>` : ''}
-    ${exercisesFor(day).map(e => exerciseCard(e, day)).join('')}`;
+  const turn = 2 * Math.PI * 78;
+  return `<header class="top"><div class="wrap">
+      <div class="days" role="group" aria-label="Workout day">${pills}</div>
+      <div class="hero">
+        <h1>${esc(day.title)}</h1>
+        <p class="count">${done} of ${total} sets done</p>
+        <svg class="plate" viewBox="0 0 220 220" aria-hidden="true">
+          <circle cx="110" cy="110" r="108" fill="rgb(0 0 0 / .16)"/>
+          <circle cx="110" cy="110" r="96" fill="rgb(255 255 255 / .13)"/>
+          <circle cx="110" cy="110" r="78" fill="none" stroke="rgb(0 0 0 / .2)" stroke-width="16"/>
+          <circle class="arc" cx="110" cy="110" r="78" fill="none" stroke="var(--on)" stroke-width="16" stroke-dasharray="${turn}" stroke-dashoffset="${turn * (1 - (total ? done / total : 0))}" transform="rotate(-90 110 110)"/>
+          <circle cx="110" cy="110" r="54" fill="var(--day)"/>
+          <circle cx="110" cy="110" r="54" fill="rgb(0 0 0 / .1)"/>
+          <text x="110" y="124">${total ? Math.round(done / total * 100) : 0}%</text>
+        </svg>
+      </div>
+    </div></header>
+    <div class="wrap">
+      <p id="status" role="status"></p>
+      ${day.note ? `<p class="tip">${esc(day.note)}</p>` : ''}
+      ${idx === -1 ? '<p class="tip">Today is a rest day. Pick a day above if you want to train anyway.</p>' : ''}
+      ${done === total ? `<p class="banner">Workout done. ${ups ? `Next time ${ups} ${ups === 1 ? 'exercise goes' : 'exercises go'} up.` : 'Eat well and recover.'}</p>` : ''}
+      ${done === 0 ? '<p class="tip">Warm up with one easy set at about half the weight on the first two machines.</p>' : ''}
+      ${exercisesFor(day).map(e => exerciseCard(e, day)).join('')}
+    </div>`;
 }
 
 const mondayOf = key => {
@@ -688,8 +978,8 @@ function reviewCard() {
         <td class="num">${esc(l.change)}</td>
         <td class="num ${l.target.kind === 'raise' ? 'up' : ''}">${esc(nextLabel(l.target))}</td>
       </tr>`).join('')}</tbody></table>
-      <div class="btn-row"><button type="button" class="btn primary" id="shareBtn">Send report to Claude</button></div>
-      <p class="advice">Shares or copies your last 4 weeks as text. Paste it into a chat to get your plan checked.</p>
+      <div class="btn-row"><button type="button" class="btn primary" id="shareBtn">Copy report for Claude</button></div>
+      <p class="advice">${inClaude ? 'Or just ask Claude in Claude Code to check your gym tracker. It can read these logs.' : 'Your last 4 weeks as text. Paste it into a chat to get your plan checked.'}</p>
       ${shareMessage ? `<p class="msg" role="status">${esc(shareMessage)}</p>` : ''}` : '<p>No workouts logged this week.</p>'}
     </section>`;
 }
@@ -712,7 +1002,7 @@ function reportText() {
 async function shareReport() {
   const text = reportText();
   try {
-    if (navigator.share && matchMedia('(pointer: coarse)').matches) { await navigator.share({ text }); shareMessage = ''; }
+    if (!inClaude && navigator.share && matchMedia('(pointer: coarse)').matches) { await navigator.share({ text }); shareMessage = ''; }
     else { await navigator.clipboard.writeText(text); shareMessage = 'Copied. Paste it into Claude.'; }
   } catch (err) {
     shareMessage = err && err.name === 'AbortError' ? '' : "Couldn't share the report. Use Export below instead.";
@@ -749,7 +1039,8 @@ function progressView() {
       <td class="num"><button type="button" class="del" data-del="${e.date}" aria-label="Delete entry for ${esc(shortDate(e.date))}">Delete</button></td>
     </tr>`).join('');
 
-  return `<header class="head"><h1>Progress</h1></header>
+  return `<header class="top"><div class="wrap"><div class="hero flat"><h1>Progress</h1></div></div></header>
+    <div class="wrap"><p id="status" role="status"></p>
     ${reviewCard()}
     ${historyCard()}
     <section class="card">
@@ -761,10 +1052,10 @@ function progressView() {
       <h2>Log body stats</h2>
       <form id="bodyForm">
         <div class="fields">
-          <label>Date<input type="date" name="date" value="${today()}" max="${today()}" required></label>
-          <label>Weight (kg)<input inputmode="decimal" name="weight" autocomplete="off"></label>
-          <label>Waist at navel (cm)<input inputmode="decimal" name="waist" autocomplete="off"></label>
-          <label>Upper arm (cm)<input inputmode="decimal" name="arm" autocomplete="off"></label>
+          <label>Date<input type="date" id="body-date" name="date" value="${esc(view.draft.date || today())}" max="${today()}" required></label>
+          <label>Weight (kg)<input inputmode="decimal" id="body-weight" name="weight" autocomplete="off" value="${esc(view.draft.weight || '')}"></label>
+          <label>Waist at navel (cm)<input inputmode="decimal" id="body-waist" name="waist" autocomplete="off" value="${esc(view.draft.waist || '')}"></label>
+          <label>Upper arm (cm)<input inputmode="decimal" id="body-arm" name="arm" autocomplete="off" value="${esc(view.draft.arm || '')}"></label>
         </div>
         <div class="btn-row"><button class="btn primary" type="submit">Save</button></div>
       </form>
@@ -772,21 +1063,66 @@ function progressView() {
     ${weekRows ? `<section class="card"><h2>Weekly averages</h2><table><thead><tr><th>Week of</th><th class="num">Average</th><th class="num">Change</th></tr></thead><tbody>${weekRows}</tbody></table></section>` : ''}
     ${entryRows ? `<section class="card"><h2>Recent entries</h2><table><thead><tr><th>Date</th><th class="num">kg</th><th class="num">Waist</th><th class="num">Arm</th><th></th></tr></thead><tbody>${entryRows}</tbody></table></section>` : ''}
     <section class="card">
-      <h2>Backup</h2>
-      <p>Your logs are saved only in this browser. Export a backup now and then so you can't lose them. ${data.lastBackup ? `Last backup: ${esc(shortDate(data.lastBackup))}.` : 'You haven\'t backed up yet.'}</p>
+      <h2>${inClaude ? 'Saving and old logs' : 'Backup'}</h2>
+      <p>${inClaude
+        ? 'Your logs are saved to your Claude account. Closing the browser, clearing it or changing phone doesn\'t lose them. Only deleting this page from Claude does.'
+        : 'Your logs are saved only in this browser. Copy a backup now and then so you can\'t lose them.'} ${data.lastBackup ? `Last backup: ${esc(shortDate(data.lastBackup))}.` : ''}</p>
       <div class="btn-row">
-        <button type="button" class="btn" id="exportBtn">Export</button>
-        <label class="btn">Import<input class="sr" type="file" id="importFile" accept="application/json,.json"></label>
+        <button type="button" class="btn" id="copyBtn">Copy backup</button>
+        ${inClaude ? '' : '<button type="button" class="btn" id="exportBtn">Save as file</button>'}
+        <label class="btn">Open backup file<input class="sr" type="file" id="importFile" accept="application/json,.json"></label>
       </div>
+      <label class="paste">Or paste a copied backup here<textarea id="pasteBox" autocomplete="off" spellcheck="false">${esc(view.draft.paste || '')}</textarea></label>
+      <div class="btn-row"><button type="button" class="btn" id="pasteBtn">Add these logs</button></div>
       ${message ? `<p class="msg" role="status">${esc(message)}</p>` : ''}
-    </section>`;
+    </section></div>`;
 }
 
 function render() {
-  const warning = storageOk ? '' : '<div class="warn">This browser is blocking storage, so your logs may not be saved.</div>';
-  document.getElementById('app').innerHTML = warning + (view.tab === 'workout' ? workoutView() : progressView());
+  renderDue = false;
+  const waiting = inClaude && !cloud.ready && !cloud.late && !hasLogs();
+  const warning = storageOk || inClaude ? '' : '<div class="wrap"><p class="warn">This browser is blocking storage, so your logs may not be saved.</p></div>';
+  document.documentElement.dataset.plate = currentDay().id;
+  document.getElementById('app').innerHTML = waiting
+    ? '<header class="top"><div class="wrap"><div class="hero flat"><h1>Gym tracker</h1></div></div></header><div class="wrap"><p id="status" role="status"></p></div>'
+    : (view.tab === 'workout' ? workoutView() : progressView()) + warning;
   document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-pressed', String(t.dataset.tab === view.tab)));
+  drawStatus();
 }
+
+/* How a machine looks and moves */
+const sheet = document.getElementById('sheet');
+let frame = 0;
+function openSheet(id) {
+  const [look, ...how] = GUIDE[id];
+  const exercise = LIB[id];
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  sheet.innerHTML = `<div class="stage">${still ? drawing(id, 0, 'class="draw" role="img" aria-label="Start position"') : ''}<div id="moving">${drawing(id, 1, 'class="draw"')}</div></div>
+    <div class="sheet">
+      <h2 id="sheetName">${esc(exercise.name)}</h2>
+      <p class="meta">${esc(exercise.works.join(', '))}</p>
+      <h3>How to spot it</h3><p>${esc(look)}</p>
+      <h3>How to do it</h3><ol>${how.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+      ${exercise.cue ? `<h3>Tip</h3><p>${esc(exercise.cue)}</p>` : ''}
+      <div class="btn-row"><button type="button" class="btn primary" id="closeSheet">Got it</button><a class="btn" href="${esc(photosUrl(id))}" target="_blank" rel="noopener noreferrer">See real photos</a></div>
+    </div>`;
+  sheet.showModal();
+  sheet.scrollTop = 0;
+  cancelAnimationFrame(frame);
+  if (still) return;
+  const holder = document.getElementById('moving');
+  const began = performance.now();
+  // Push for 1 s, hold, come back slowly, hold.
+  const tick = now => {
+    if (!sheet.open || !holder.isConnected) return;
+    const s = ((now - began) / 1000) % 4;
+    const raw = s < 0.5 ? 0 : s < 1.5 ? s - 0.5 : s < 2.1 ? 1 : s < 3.8 ? 1 - (s - 2.1) / 1.7 : 0;
+    holder.innerHTML = drawing(id, raw * raw * (3 - 2 * raw), 'class="draw" role="img" aria-label="Moving drawing of the exercise"');
+    frame = requestAnimationFrame(tick);
+  };
+  frame = requestAnimationFrame(tick);
+}
+sheet.addEventListener('click', e => { if (e.target === sheet || e.target.closest('#closeSheet')) sheet.close(); });
 
 /* Rest timer. Counts to a stored end time, so it stays right if the phone pauses the page. */
 const els = {
@@ -897,7 +1233,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;
   drawTimer();
   if (timer) keepAwake();
-  if (view.tab === 'workout') render();
+  if (view.tab === 'workout') renderWhenIdle();
 });
 
 /* Events */
@@ -909,6 +1245,9 @@ document.addEventListener('click', e => {
 
   const dayBtn = e.target.closest('[data-day]');
   if (dayBtn) { view.day = Number(dayBtn.dataset.day); render(); window.scrollTo(0, 0); return; }
+
+  const look = e.target.closest('[data-look]');
+  if (look) { openSheet(look.dataset.look); return; }
 
   const rest = e.target.closest('[data-rest]');
   if (rest) {
@@ -927,7 +1266,10 @@ document.addEventListener('click', e => {
     if (row.done && !row.r) row.r = String(exercise.lo);
     storeRows(exercise, day.id, rows);
     const { done, total } = dayCounts(day);
+    queueFlushNow();
     render();
+    const again = document.querySelector(`[data-tick="${exercise.id}"][data-set="${tick.dataset.set}"]`);
+    if (again) again.focus({ preventScroll: true });
     if (row.done && done < total) startTimer(exercise.rest, exercise.name);
     else if (row.done) hideTimer();
     return;
@@ -938,7 +1280,7 @@ document.addEventListener('click', e => {
     const slot = swap.dataset.swap;
     if (data.swaps[slot]) delete data.swaps[slot];
     else data.swaps[slot] = LIB[slot].alt;
-    save();
+    save('swaps');
     render();
     return;
   }
@@ -951,10 +1293,21 @@ document.addEventListener('click', e => {
   const del = e.target.closest('[data-del]');
   if (del) {
     data.body = data.body.filter(x => x.date !== del.dataset.del);
-    save();
+    save(`b/${del.dataset.del}`);
     render();
     return;
   }
+
+  if (e.target.closest('#copyBtn')) {
+    navigator.clipboard.writeText(JSON.stringify(data)).then(() => {
+      data.lastBackup = today();
+      save();
+      message = 'Backup copied. Paste it somewhere safe, or into your new tracker.';
+    }, () => { message = "Couldn't copy the backup."; }).then(render);
+    return;
+  }
+
+  if (e.target.closest('#pasteBtn')) { addBackup(document.getElementById('pasteBox').value); return; }
 
   if (e.target.closest('#exportBtn')) {
     data.lastBackup = today();
@@ -968,12 +1321,14 @@ document.addEventListener('click', e => {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    message = 'Backup exported.';
+    message = 'Backup saved.';
     render();
   }
 });
 
 document.addEventListener('input', e => {
+  if (e.target.id === 'pasteBox') { view.draft.paste = e.target.value; return; }
+  if (e.target.form && e.target.form.id === 'bodyForm') { view.draft[e.target.name] = e.target.value; return; }
   const field = e.target.dataset && e.target.dataset.field;
   if (!field) return;
   const day = currentDay();
@@ -1011,28 +1366,39 @@ document.addEventListener('submit', e => {
   } else {
     data.body.push(entry);
   }
-  save();
+  save(`b/${entry.date}`);
+  view.draft = {};
+  if (document.activeElement) document.activeElement.blur();
   message = '';
   render();
 });
 
-document.addEventListener('change', async e => {
-  if (e.target.id !== 'importFile' || !e.target.files[0]) return;
-  try {
-    const imported = cleanData(JSON.parse(await e.target.files[0].text()));
-    if (!imported) throw new Error('bad file');
-    if (!confirm('Replace everything saved here with this backup?')) return;
-    data = imported;
-    save();
-    message = 'Backup imported.';
-  } catch {
-    message = "That file isn't a valid backup, so nothing changed.";
+function addBackup(text) {
+  let backup = null;
+  try { backup = cleanData(JSON.parse(text)); } catch { /* Not a backup. */ }
+  if (!backup || !(Object.keys(backup.sessions).length || backup.body.length)) message = "That isn't a gym tracker backup, so nothing changed.";
+  else {
+    const count = mergeBackup(backup);
+    delete view.draft.paste;
+    message = count ? `Added ${count} ${count === 1 ? 'workout' : 'workouts'} from the backup.` : 'Backup checked. No new workouts in it.';
   }
   render();
+}
+document.addEventListener('change', async e => {
+  if (e.target.id === 'importFile' && e.target.files[0]) addBackup(await e.target.files[0].text().catch(() => ''));
 });
+document.addEventListener('visibilitychange', () => { if (document.hidden && Object.keys(dirty).length) { clearTimeout(flushTimer); flush(); } });
+addEventListener('online', () => queueFlush(0));
 
-render();
-drawTimer();
+function start(kept) {
+  if (kept && kept.view && DAYS[kept.view.day]) view = { ...view, ...kept.view, draft: kept.view.draft || {} };
+  render();
+  drawTimer();
+  connect();
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => ({ view }));
+if (hot && hot.ready) hot.ready(start); else start(hot && hot.data);
 </script>
 </body>
 </html>
