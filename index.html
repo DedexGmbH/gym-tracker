@@ -216,6 +216,24 @@ th.num, td.num { text-align: right; padding-right: 0; padding-left: 8px; }
 .del { min-width: 44px; min-height: 40px; color: var(--danger); font-size: 14px; }
 .msg { margin-top: 10px; font-size: 14px; color: var(--notice-text); }
 .warn { margin-bottom: 12px; padding: 12px 14px; border-radius: 12px; background: var(--surface); color: var(--danger); }
+.tip { margin-bottom: 12px; color: var(--muted); font-size: 14px; }
+.swap { min-height: 44px; margin: 6px 0 -8px; padding: 0; color: var(--muted); font-size: 14px; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
+.week-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.week-nav h2 { margin: 0; }
+.week-nav .btn { min-width: 48px; font-size: 22px; }
+.week-nav .btn:disabled { opacity: .35; cursor: default; }
+.muscles { margin: 14px 0 18px; }
+.muscle { display: grid; grid-template-columns: 82px 1fr 82px; gap: 10px; align-items: center; min-height: 28px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.muscle .meter { margin: 0; }
+.muscle .num, summary .num { text-align: right; color: var(--muted); }
+td.num, summary .num { white-space: nowrap; }
+.sub { color: var(--muted); font-size: 13px; }
+.up { color: var(--accent); font-weight: 650; }
+details { border-top: 1px solid var(--line); }
+summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; font-variant-numeric: tabular-nums; }
+details ul { margin: 0; padding: 0 0 12px; list-style: none; color: var(--muted); font-size: 14px; }
+details li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; font-variant-numeric: tabular-nums; }
+details li span:last-child { text-align: right; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 </style>
 </head>
@@ -247,69 +265,84 @@ th.num, td.num { text-align: right; padding-right: 0; padding-left: 8px; }
 
 const STORE_KEY = 'gymTracker.v1';
 const TIMER_KEY = 'gymTracker.timer';
-const MACHINE = '+2.5 kg';
-const DUMBBELL = '+1-2 kg per dumbbell';
-
-const ex = (id, name, sets, lo, hi, rest, restLabel, opts = {}) =>
-  ({ id, name, sets, lo, hi, rest, restLabel, unit: 'reps', weighted: true, inc: MACHINE, ...opts });
 
 const CHEST_CUE = 'Handles at mid-chest, shoulder blades back.';
 const PULL_CUE = 'Drive your elbows down, not your hands.';
-const BODYWEIGHT = { weighted: false };
-const PLANK = { weighted: false, unit: 'sec' };
+
+// works: the first muscle is the main one and is what weekly sets are counted under.
+// step: how big a weight jump is. 'db' = dumbbells, 'legs' = leg machines, otherwise one small pin.
+// alt: what to do instead if the machine is taken or the gym doesn't have it.
+const ex = (name, lo, hi, rest, works, opts = {}) =>
+  ({ name, lo, hi, rest, works, unit: 'reps', weighted: true, step: 'pin', start: '', ...opts });
+
+const LIB = {
+  // Chest
+  'chest-press': ex('Chest press machine', 8, 12, 120, ['Chest', 'Triceps', 'Shoulders'], { cue: CHEST_CUE, alt: 'db-bench' }),
+  'incline-machine': ex('Incline chest press machine', 8, 12, 120, ['Chest', 'Shoulders', 'Triceps'], { start: '32', cue: 'Seat low enough that you press up from your upper chest.', alt: 'incline-db-press' }),
+  'pec-deck': ex('Pec deck fly', 10, 15, 75, ['Chest'], { cue: 'Slight bend in the elbows. Squeeze for a second in the middle.', alt: 'cable-fly' }),
+  'dip-machine': ex('Seated dip machine', 8, 12, 90, ['Chest', 'Triceps', 'Shoulders'], { cue: 'Lean forward a little to keep it on your chest.', alt: 'pushdown' }),
+  'db-bench': ex('Dumbbell bench press', 8, 12, 120, ['Chest', 'Triceps', 'Shoulders'], { step: 'db' }),
+  'incline-db-press': ex('Incline dumbbell press', 8, 12, 120, ['Chest', 'Shoulders', 'Triceps'], { step: 'db' }),
+  'cable-fly': ex('Cable fly', 10, 15, 75, ['Chest']),
+  // Abs
+  'ab-crunch': ex('Ab crunch machine', 10, 15, 60, ['Abs'], { cue: 'Curl your ribs to your hips. Don\'t pull with your arms.', alt: 'cable-crunch' }),
+  'cable-crunch': ex('Cable crunch', 10, 15, 60, ['Abs'], { start: '22.7', cue: 'Hips stay still. Only your back curls.' }),
+  'knee-raise': ex('Hanging knee raise', 8, 12, 60, ['Abs'], { weighted: false, cue: 'Tuck your hips up at the top. The captain\'s chair works too.', alt: 'reverse-crunch' }),
+  'reverse-crunch': ex('Reverse crunch', 10, 15, 60, ['Abs'], { weighted: false }),
+  'plank': ex('Plank', 30, 60, 60, ['Abs'], { weighted: false, unit: 'sec' }),
+  // Back
+  'pulldown': ex('Lat pulldown', 8, 12, 120, ['Back', 'Biceps'], { start: '45', cue: PULL_CUE, alt: 'pulldown-neutral' }),
+  'pulldown-neutral': ex('Lat pulldown (neutral grip)', 10, 12, 120, ['Back', 'Biceps'], { start: '45', cue: PULL_CUE, alt: 'pulldown' }),
+  'seated-row': ex('Seated row', 8, 12, 120, ['Back', 'Biceps', 'Shoulders'], { start: '30', cue: 'Chest up, squeeze your shoulder blades.', alt: 'db-row' }),
+  'db-row': ex('One-arm dumbbell row', 8, 12, 90, ['Back', 'Biceps'], { step: 'db' }),
+  // Shoulders
+  'shoulder-press': ex('Shoulder press machine', 8, 12, 120, ['Shoulders', 'Triceps'], { alt: 'db-shoulder-press' }),
+  'db-shoulder-press': ex('Dumbbell shoulder press', 8, 12, 120, ['Shoulders', 'Triceps'], { step: 'db' }),
+  'lateral-raise': ex('Lateral raise', 12, 15, 75, ['Shoulders'], { start: '5', step: 'db', alt: 'lateral-machine' }),
+  'lateral-machine': ex('Lateral raise machine', 12, 15, 75, ['Shoulders']),
+  'reverse-pec': ex('Reverse pec deck', 12, 15, 75, ['Shoulders', 'Back'], { start: '15.9', alt: 'face-pull' }),
+  'face-pull': ex('Face pull', 12, 15, 90, ['Shoulders', 'Back'], { start: '13.6' }),
+  // Arms
+  'curl-machine': ex('Biceps curl machine', 8, 12, 90, ['Biceps'], { alt: 'db-curl' }),
+  'db-curl': ex('Dumbbell curl', 8, 12, 90, ['Biceps'], { start: '8', step: 'db' }),
+  'hammer-curl': ex('Hammer curl', 10, 12, 90, ['Biceps'], { start: '10', step: 'db', alt: 'incline-curl' }),
+  'incline-curl': ex('Incline dumbbell curl', 10, 12, 90, ['Biceps'], { start: '6', step: 'db' }),
+  'pushdown': ex('Triceps pushdown', 10, 12, 90, ['Triceps'], { start: '18.1', alt: 'overhead-ext' }),
+  'overhead-ext': ex('Overhead triceps extension', 10, 12, 90, ['Triceps'], { start: '6.8', alt: 'pushdown' }),
+  // Legs
+  'leg-press': ex('Leg press', 8, 12, 120, ['Legs'], { step: 'legs', cue: 'Feet hip-width. Never lock your knees at the top.', alt: 'hack-squat' }),
+  'hack-squat': ex('Hack squat machine', 8, 12, 120, ['Legs'], { step: 'legs' }),
+  'leg-curl': ex('Seated leg curl', 10, 15, 90, ['Legs'], { alt: 'db-rdl' }),
+  'db-rdl': ex('Dumbbell Romanian deadlift', 8, 12, 90, ['Legs', 'Back'], { step: 'db' }),
+  'leg-ext': ex('Leg extension', 10, 15, 75, ['Legs']),
+  'calf-press': ex('Calf press on the leg press', 10, 15, 60, ['Legs'], { step: 'legs', cue: 'Full stretch at the bottom, pause at the top.', alt: 'calf-machine' }),
+  'calf-machine': ex('Calf raise machine', 10, 15, 60, ['Legs'], { step: 'legs' }),
+};
+for (const id of Object.keys(LIB)) LIB[id].id = id;
+
+const MUSCLES = ['Chest', 'Abs', 'Back', 'Shoulders', 'Biceps', 'Triceps', 'Legs'];
 
 const DAYS = [
-  { id: 'mon', label: 'Mon', title: 'Chest, shoulders, triceps', exercises: [
-    ex('incline-db-press', 'Incline dumbbell press', 3, 8, 12, 120, '2 min', { inc: DUMBBELL }),
-    ex('chest-press', 'Chest press machine', 3, 8, 12, 120, '2 min', { cue: CHEST_CUE }),
-    ex('shoulder-press', 'Shoulder press machine', 3, 8, 12, 120, '2 min'),
-    ex('lateral-raise', 'Lateral raise', 3, 12, 15, 75, '60-90 s', { inc: DUMBBELL }),
-    ex('pushdown', 'Triceps pushdown', 3, 10, 12, 90, '90 s'),
-    ex('overhead-ext', 'Overhead triceps extension', 3, 10, 12, 90, '90 s'),
+  { id: 'mon', label: 'Mon', title: 'Chest, triceps, abs', plan: [
+    ['chest-press', 3], ['incline-machine', 3], ['pec-deck', 3], ['dip-machine', 2], ['ab-crunch', 3], ['knee-raise', 3],
   ] },
-  { id: 'tue', label: 'Tue', title: 'Back, biceps, abs', exercises: [
-    ex('pulldown', 'Lat pulldown', 3, 8, 12, 120, '2 min', { start: '45', cue: PULL_CUE }),
-    ex('seated-row', 'Seated row', 3, 8, 12, 120, '2 min', { start: '30' }),
-    ex('face-pull', 'Face pull', 3, 12, 15, 90, '90 s', { start: '13.6' }),
-    ex('db-curl', 'Dumbbell curl', 3, 8, 12, 90, '90 s', { start: '8', inc: DUMBBELL }),
-    ex('hammer-curl', 'Hammer curl', 3, 10, 12, 90, '90 s', { start: '8', inc: DUMBBELL }),
-    ex('cable-crunch', 'Cable crunch', 3, 10, 15, 60, '60 s', { start: '15.9' }),
-    ex('knee-raise', 'Hanging knee raise', 3, 8, 12, 60, '60 s', BODYWEIGHT),
+  { id: 'tue', label: 'Tue', title: 'Back, biceps', plan: [
+    ['pulldown', 3], ['seated-row', 3], ['reverse-pec', 3], ['curl-machine', 3], ['hammer-curl', 2],
   ] },
-  { id: 'wed', label: 'Wed', title: 'Shoulder width, abs', note: 'Finish with a 20-minute incline walk at an easy pace.', exercises: [
-    ex('lateral-raise', 'Lateral raise', 3, 12, 15, 75, '60-90 s', { start: '5', resetStart: true, inc: DUMBBELL }),
-    ex('reverse-pec', 'Reverse pec deck', 3, 12, 15, 75, '60-90 s', { start: '15.9' }),
-    ex('reverse-crunch', 'Reverse crunch', 3, 10, 15, 60, '60 s', BODYWEIGHT),
-    ex('plank', 'Plank', 3, 30, 60, 60, '60 s', PLANK),
+  { id: 'wed', label: 'Wed', title: 'Legs, abs', note: 'The short one: legs get trained once a week, so don\'t skip it.', plan: [
+    ['leg-press', 3], ['leg-curl', 3], ['leg-ext', 2], ['calf-press', 3], ['cable-crunch', 3], ['plank', 2],
   ] },
-  { id: 'thu', label: 'Thu', title: 'Upper-body width', exercises: [
-    ex('incline-machine', 'Incline chest press machine', 3, 8, 12, 120, '2 min', { start: '32', cue: CHEST_CUE }),
-    ex('pulldown-neutral', 'Lat pulldown (neutral grip)', 3, 10, 12, 120, '2 min', { cue: PULL_CUE }),
-    ex('seated-row', 'Seated row', 2, 10, 12, 120, '2 min', { start: '30' }),
-    ex('lateral-raise', 'Lateral raise', 4, 12, 15, 75, '60-90 s', { inc: DUMBBELL }),
-    ex('reverse-pec', 'Reverse pec deck', 2, 12, 15, 75, '60-90 s'),
-    ex('plank', 'Plank', 2, 30, 60, 60, '60 s', PLANK),
+  { id: 'thu', label: 'Thu', title: 'Chest, shoulders', plan: [
+    ['incline-machine', 3], ['chest-press', 3], ['shoulder-press', 3], ['lateral-raise', 3], ['pec-deck', 2], ['pushdown', 3],
   ] },
-  { id: 'fri', label: 'Fri', title: 'Arms, abs', exercises: [
-    ex('incline-curl', 'Incline dumbbell curl', 3, 10, 12, 90, '90 s', { inc: DUMBBELL }),
-    ex('hammer-curl', 'Hammer curl', 3, 10, 12, 90, '90 s', { inc: DUMBBELL }),
-    ex('pushdown', 'Triceps pushdown', 3, 10, 12, 90, '90 s'),
-    ex('overhead-ext', 'Overhead triceps extension', 3, 10, 12, 90, '90 s'),
-    ex('cable-crunch', 'Cable crunch', 3, 10, 15, 60, '60 s'),
-    ex('knee-raise', 'Hanging knee raise', 3, 8, 12, 60, '60 s', BODYWEIGHT),
+  { id: 'fri', label: 'Fri', title: 'Back, arms, abs', plan: [
+    ['pulldown-neutral', 3], ['seated-row', 2], ['lateral-raise', 3], ['curl-machine', 2], ['overhead-ext', 3], ['ab-crunch', 3], ['knee-raise', 3],
   ] },
-  { id: 'sat', label: 'Sat', title: 'Catch-up: arms, width, abs', note: 'Only for weeks you missed Thursday or Friday. Drop set on the last set of hammer curls and pushdowns.', exercises: [
-    ex('pulldown-neutral', 'Lat pulldown (neutral grip)', 3, 10, 12, 120, '2 min', { start: '45', resetStart: true, cue: PULL_CUE }),
-    ex('incline-machine', 'Incline chest press machine', 3, 8, 12, 120, '2 min', { start: '32', resetStart: true, cue: CHEST_CUE }),
-    ex('lateral-raise', 'Lateral raise', 3, 12, 15, 75, '75 s', { start: '5', resetStart: true, inc: DUMBBELL }),
-    ex('incline-curl', 'Incline dumbbell curl', 3, 10, 12, 90, '90 s', { start: '6', resetStart: true, inc: DUMBBELL }),
-    ex('hammer-curl', 'Hammer curl', 3, 10, 12, 90, '90 s', { start: '10', resetStart: true, inc: DUMBBELL }),
-    ex('pushdown', 'Triceps pushdown', 3, 10, 12, 90, '90 s', { start: '18.1', resetStart: true }),
-    ex('overhead-ext', 'Overhead triceps extension', 3, 10, 12, 90, '90 s', { start: '6.8', resetStart: true }),
-    ex('cable-crunch', 'Cable crunch', 3, 10, 15, 60, '60 s', { start: '22.7', resetStart: true }),
-    ex('knee-raise', 'Hanging knee raise', 3, 8, 12, 60, '60 s', BODYWEIGHT),
+  { id: 'sat', label: 'Sat', title: 'Catch-up: full body', optional: true, note: 'Only for weeks you missed a day. Big machines that cover everything in one go.', plan: [
+    ['chest-press', 3], ['seated-row', 3], ['leg-press', 3], ['incline-machine', 2], ['pulldown', 2], ['cable-crunch', 3],
   ] },
 ];
+const restLabel = s => s % 60 ? `${s} s` : `${s / 60} min`;
 
 const pad = n => String(n).padStart(2, '0');
 const dateKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -350,46 +383,118 @@ function cleanData(raw) {
   const body = (Array.isArray(raw.body) ? raw.body : [])
     .filter(e => e && /^\d{4}-\d{2}-\d{2}$/.test(e.date))
     .map(e => ({ date: e.date, weight: num(e.weight), waist: num(e.waist), arm: num(e.arm) }));
-  return { sessions, body };
+  const swaps = {};
+  for (const [id, alt] of Object.entries(raw.swaps || {})) if (Object.hasOwn(LIB, id) && LIB[id].alt === alt) swaps[id] = alt;
+  const lastBackup = /^\d{4}-\d{2}-\d{2}$/.test(raw.lastBackup) ? raw.lastBackup : '';
+  return { sessions, body, swaps, lastBackup };
 }
 
-let data = cleanData(readStore(STORE_KEY)) || { sessions: {}, body: [] };
+let data = cleanData(readStore(STORE_KEY)) || { sessions: {}, body: [], swaps: {}, lastBackup: '' };
 const save = () => writeStore(STORE_KEY, data);
+// Asks the browser not to clear the logs when the phone runs low on space.
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
 const todayIndex = () => { const i = new Date().getDay() - 1; return i >= 0 && i < DAYS.length ? i : -1; };
-let view = { tab: 'workout', day: Math.max(todayIndex(), 0) };
+let view = { tab: 'workout', day: Math.max(todayIndex(), 0), week: '' };
 let message = '';
+let shareMessage = '';
 
 const sessionKey = dayId => `${today()}|${dayId}`;
 const currentDay = () => DAYS[view.day];
 
-// Most recent logged sets for an exercise, on any day.
-function lastLogged(id, beforeKey) {
-  const keys = Object.keys(data.sessions)
-    .filter(k => k !== beforeKey && data.sessions[k][id] && data.sessions[k][id].some(r => r.done))
-    .sort();
-  if (!keys.length) return null;
-  const key = keys[keys.length - 1];
-  return { date: key.split('|')[0], rows: data.sessions[key][id].filter(r => r.done) };
+// The day's exercises, with any swaps the user made.
+const exercisesFor = day => day.plan.map(([slot, sets]) => ({ ...LIB[data.swaps[slot] || slot], slot, sets }));
+const findExercise = id => exercisesFor(currentDay()).find(x => x.id === id);
+
+// Every session where at least one set was done, oldest first. The same exercise counts on any day.
+function historyOf(id, skipKey, until = '9999') {
+  return Object.keys(data.sessions)
+    .filter(k => k !== skipKey && k < until && data.sessions[k][id] && data.sessions[k][id].some(r => r.done))
+    .sort((a, b) => a.slice(0, 10).localeCompare(b.slice(0, 10)))
+    .map(k => {
+      const all = data.sessions[k][id];
+      return { date: k.split('|')[0], all, rows: all.filter(r => r.done) };
+    });
 }
+
+/* Weight steps */
+const fmtKg = n => String(Math.round(n * 10) / 10);
+function stepWeight(exercise, w, dir) {
+  if (exercise.step === 'db') return Math.max(1, w + dir * ((dir > 0 ? w < 10 : w <= 10) ? 1 : 2));
+  // Some stacks are marked in pounds (15.9 kg = 35 lb), so stay on that stack's pins.
+  const lb = Math.round(w * 2.20462 / 5) * 5;
+  const pounds = Math.abs(lb / 2.20462 - w) < 0.06;
+  const big = exercise.step === 'legs' ? 2 : 1;
+  const next = pounds ? (lb + dir * 5 * big) / 2.20462 : w + dir * 2.5 * big;
+  return next > 0 ? next : w;
+}
+function lighter(exercise, w) {
+  let next = stepWeight(exercise, w, -1);
+  for (let i = 0; i < 50 && next > w * 0.92; i++) {
+    const lower = stepWeight(exercise, next, -1);
+    if (lower >= next) break;
+    next = lower;
+  }
+  return next;
+}
+
+const daysBetween = (a, b) => Math.round((parseDate(b) - parseDate(a)) / 864e5);
+const repsOf = row => num(row.r) || 0;
+const topWeight = rows => Math.max(...rows.map(r => num(r.w) || 0));
+
+/* What to do next time, from what was logged last:
+   every set at the top of the range -> heavier; under the range twice in a row -> lighter;
+   three weeks off -> ease back in; otherwise same weight, more reps. */
+function nextTarget(exercise, history, onDate = today()) {
+  const last = history[history.length - 1];
+  if (!last) {
+    return exercise.weighted && !exercise.start
+      ? { kind: 'new', text: `First time: pick a weight you could do about ${exercise.lo + 2} times, and log it.` }
+      : { kind: 'new', w: exercise.start, text: '' };
+  }
+  const maxed = last.all.length > 1 && last.all.every(r => r.done && repsOf(r) >= exercise.hi);
+  if (!exercise.weighted) {
+    if (!maxed) return { kind: 'stay', text: exercise.unit === 'sec' ? `Work up to ${exercise.hi} s on every set.` : `Work up to ${exercise.hi} reps on every set.` };
+    return { kind: 'raise', label: 'Make it harder', text: exercise.unit === 'sec'
+      ? `You held ${exercise.hi} s every time. Add 10 s, or lift one foot.`
+      : `You hit ${exercise.hi} on every set. Add reps, or hold a light dumbbell between your feet.` };
+  }
+  const w = topWeight(last.rows);
+  if (!w) return { kind: 'new', text: 'No weight was logged last time. Add it today so your next step can be worked out.' };
+  const gap = daysBetween(last.date, onDate);
+  if (gap >= 21) {
+    const next = fmtKg(lighter(exercise, w));
+    return { kind: 'ease', w: next, text: `${Math.floor(gap / 7)} weeks since last time. Ease back in at ${next} kg.` };
+  }
+  if (maxed) {
+    if (last.rows.some(r => num(r.w) !== w)) return { kind: 'raise', w: fmtKg(w), text: `Go up: ${fmtKg(w)} kg on every set.` };
+    const next = fmtKg(stepWeight(exercise, w, 1));
+    return { kind: 'raise', w: next, text: `Go up to ${next} kg. You hit ${exercise.hi} on every set.` };
+  }
+  const low = s => s.rows.reduce((sum, r) => sum + repsOf(r), 0) / s.rows.length < exercise.lo;
+  const before = history[history.length - 2];
+  if (before && low(last) && low(before) && topWeight(before.rows) <= w) {
+    const next = fmtKg(stepWeight(exercise, w, -1));
+    if (num(next) < w) return { kind: 'drop', w: next, text: `Drop to ${next} kg. You were under ${exercise.lo} reps twice in a row.` };
+  }
+  return { kind: 'stay', text: `Stay at ${fmtKg(w)} kg. Go up once every set hits ${exercise.hi}.` };
+}
+const targetFor = (exercise, dayId) => nextTarget(exercise, historyOf(exercise.id, sessionKey(dayId)));
 
 function rowsFor(exercise, dayId) {
   const key = sessionKey(dayId);
   const saved = data.sessions[key] && data.sessions[key][exercise.id];
-  const last = lastLogged(exercise.id, key);
-  const fromLast = (i, field) => {
-    if (!last) return '';
-    const row = last.rows[i] || last.rows[last.rows.length - 1];
-    return row[field] || '';
-  };
-  // A reset start applies until this exercise has been logged on this day.
-  const useStart = exercise.resetStart && !Object.keys(data.sessions).some(k =>
-    k !== key && k.endsWith(`|${dayId}`) && data.sessions[k][exercise.id] && data.sessions[k][exercise.id].some(r => r.done));
+  const history = historyOf(exercise.id, key);
+  const last = history[history.length - 1];
+  const target = nextTarget(exercise, history);
   return Array.from({ length: exercise.sets }, (_, i) => {
     if (saved && saved[i]) return saved[i];
+    const row = last && (last.rows[i] || last.rows[last.rows.length - 1]);
+    // A new weight starts back at the low end of the rep range.
+    const fresh = !row || (exercise.weighted && target.w);
     return {
-      w: exercise.weighted ? (useStart ? exercise.start : fromLast(i, 'w') || exercise.start || '') : '',
-      r: useStart ? String(exercise.lo) : fromLast(i, 'r') || String(exercise.lo),
+      w: exercise.weighted ? target.w || (row && row.w) || '' : '',
+      r: fresh ? String(exercise.lo) : row.r || String(exercise.lo),
       done: false,
     };
   });
@@ -400,28 +505,6 @@ function storeRows(exercise, dayId, rows) {
   if (!data.sessions[key]) data.sessions[key] = {};
   data.sessions[key][exercise.id] = rows;
   save();
-}
-
-// Two complete sessions in a row at the top of the range, at the same weight.
-function earnedIncrease(exercise, dayId) {
-  const complete = Object.keys(data.sessions)
-    .filter(k => k.endsWith(`|${dayId}`) && data.sessions[k][exercise.id])
-    .sort()
-    .map(k => data.sessions[k][exercise.id])
-    .filter(rows => rows.filter(r => r.done).length >= exercise.sets);
-  if (complete.length < 2) return '';
-  const recent = complete.slice(-2).map(rows => rows.filter(r => r.done));
-  if (!recent.flat().every(r => (num(r.r) || 0) >= exercise.hi)) return '';
-  if (!exercise.weighted) {
-    return exercise.unit === 'sec'
-      ? `You've held ${exercise.hi} s twice. Move to a harder version or take 10 s less rest.`
-      : `You've hit ${exercise.hi} reps twice. Slow the reps down or hold a light weight.`;
-  }
-  const weights = recent.flat().map(r => num(r.w));
-  if (!weights[0] || weights.some(w => w !== weights[0])) return '';
-  const now = rowsFor(exercise, dayId);
-  if ((num(now[0].w) || 0) > weights[0]) return '';
-  return `Time to add weight: ${exercise.inc}.`;
 }
 
 const TICK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -441,35 +524,34 @@ function setRow(exercise, row, i) {
 
 function exerciseCard(exercise, day) {
   const rows = rowsFor(exercise, day.id);
-  const last = lastLogged(exercise.id, sessionKey(day.id));
-  const unit = exercise.unit === 'sec' ? 's' : '';
-  const lastText = last
-    ? `Last (${shortDate(last.date)}): ${exercise.weighted && last.rows[0].w ? `${esc(last.rows[0].w)} kg × ` : ''}${last.rows.map(r => esc(r.r) + unit).join(', ')}`
-    : '';
-  const earned = earnedIncrease(exercise, day.id);
+  const last = historyOf(exercise.id, sessionKey(day.id)).pop();
+  const target = targetFor(exercise, day.id);
+  const other = LIB[exercise.id === exercise.slot ? exercise.alt : exercise.slot];
+  const notable = ['raise', 'drop', 'ease'].includes(target.kind);
   return `<section class="ex">
     <div class="ex-top">
       <div>
         <h2>${esc(exercise.name)}</h2>
-        <div class="ex-meta">${exercise.sets} × ${exercise.lo}-${exercise.hi}${exercise.unit === 'sec' ? ' s' : ''}</div>
+        <div class="ex-meta">${exercise.sets} × ${exercise.lo}-${exercise.hi}${exercise.unit === 'sec' ? ' s' : ''} · ${esc(exercise.works.join(', '))}</div>
       </div>
-      <button type="button" class="rest-btn" data-rest="${exercise.id}" aria-label="Start ${esc(exercise.restLabel)} rest">Rest ${esc(exercise.restLabel)}</button>
+      <button type="button" class="rest-btn" data-rest="${exercise.id}" aria-label="Start ${restLabel(exercise.rest)} rest">Rest ${restLabel(exercise.rest)}</button>
     </div>
-    ${lastText ? `<p class="last">${lastText}</p>` : ''}
+    ${last ? `<p class="last">Last (${shortDate(last.date)}): ${esc(setText(exercise, last.rows))}</p>` : ''}
     ${exercise.cue ? `<p class="cue">${esc(exercise.cue)}</p>` : ''}
-    ${earned ? `<p class="earned">${esc(earned)}</p>` : ''}
+    ${target.text ? `<p class="${notable ? 'earned' : 'cue'}">${esc(target.text)}</p>` : ''}
     <div class="sets">
       <div class="labels ${exercise.weighted ? '' : 'no-weight'}" aria-hidden="true">
         <span>Set</span>${exercise.weighted ? '<span>kg</span>' : ''}<span>${exercise.unit === 'sec' ? 'Seconds' : 'Reps'}</span><span></span>
       </div>
       ${rows.map((row, i) => setRow(exercise, row, i)).join('')}
     </div>
+    ${other ? `<button type="button" class="swap" data-swap="${exercise.slot}">Swap for ${esc(other.name.replace(/^[A-Z](?=[a-z])/, c => c.toLowerCase()))}</button>` : ''}
   </section>`;
 }
 
 function dayCounts(day) {
   let done = 0, total = 0;
-  for (const exercise of day.exercises) {
+  for (const exercise of exercisesFor(day)) {
     total += exercise.sets;
     done += rowsFor(exercise, day.id).filter(r => r.done).length;
   }
@@ -479,6 +561,7 @@ function dayCounts(day) {
 function workoutView() {
   const day = currentDay();
   const { done, total } = dayCounts(day);
+  const ups = done === total ? exercisesFor(day).filter(e => nextTarget(e, historyOf(e.id)).kind === 'raise').length : 0;
   const idx = todayIndex();
   const pills = DAYS.map((d, i) =>
     `<button type="button" class="day ${i === idx ? 'today' : ''}" aria-pressed="${i === view.day}" data-day="${i}"${i === idx ? ' aria-label="' + d.label + ', today"' : ''}>${d.label}</button>`
@@ -490,9 +573,10 @@ function workoutView() {
       <div class="meter"><i style="width:${total ? (done / total) * 100 : 0}%"></i></div>
     </header>
     ${day.note ? `<div class="banner">${esc(day.note)}</div>` : ''}
+    <p class="tip">Warm up with one easy set at about half the weight on the first two machines.</p>
     ${idx === -1 ? '<div class="banner">Today is a rest day. Pick a day above if you want to train anyway.</div>' : ''}
-    ${done === total ? '<div class="banner">Workout done. Eat well and recover.</div>' : ''}
-    ${day.exercises.map(e => exerciseCard(e, day)).join('')}`;
+    ${done === total ? `<div class="banner">Workout done. ${ups ? `Next time ${ups} ${ups === 1 ? 'exercise goes' : 'exercises go'} up.` : 'Eat well and recover.'}</div>` : ''}
+    ${exercisesFor(day).map(e => exerciseCard(e, day)).join('')}`;
 }
 
 const mondayOf = key => {
@@ -526,27 +610,125 @@ function gainAdvice(weeks) {
   return { gain, advice };
 }
 
-function liftRows() {
-  const seen = new Map();
-  for (const day of DAYS) for (const e of day.exercises) if (!seen.has(e.id)) seen.set(e.id, e);
-  const rows = [];
-  for (const exercise of seen.values()) {
-    const keys = Object.keys(data.sessions)
-      .filter(k => data.sessions[k][exercise.id] && data.sessions[k][exercise.id].some(r => r.done))
-      .sort();
-    if (!keys.length) continue;
-    const firstRow = data.sessions[keys[0]][exercise.id].find(r => r.done);
-    const doneRows = data.sessions[keys[keys.length - 1]][exercise.id].filter(r => r.done);
-    const unit = exercise.unit === 'sec' ? ' s' : '';
-    const fmt = row => exercise.weighted ? `${esc(row.w || '-')} kg` : esc(row.r) + unit;
-    rows.push(`<tr>
-      <td>${esc(exercise.name)}</td>
-      <td class="num">${fmt(firstRow)}</td>
-      <td class="num">${fmt(doneRows[0])}</td>
-      <td class="num">${keys.length}</td>
-    </tr>`);
+/* Weekly review */
+const addDays = (key, n) => { const d = parseDate(key); d.setDate(d.getDate() + n); return dateKey(d); };
+const setText = (exercise, rows) => {
+  const unit = exercise.unit === 'sec' ? ' s' : '';
+  const reps = rows.map(r => r.r || '-').join(', ') + unit;
+  if (!exercise.weighted) return reps;
+  const weights = [...new Set(rows.map(r => r.w || '?'))];
+  return weights.length === 1 ? `${weights[0]} kg × ${reps}` : rows.map(r => `${r.w || '?'} kg × ${r.r || '-'}`).join(', ');
+};
+const bestSet = rows => rows.reduce((a, b) =>
+  (num(b.w) || 0) > (num(a.w) || 0) || ((num(b.w) || 0) === (num(a.w) || 0) && repsOf(b) > repsOf(a)) ? b : a);
+
+function reviewWeek(week) {
+  const end = addDays(week, 7);
+  const sets = Object.fromEntries(MUSCLES.map(m => [m, 0]));
+  const days = new Set();
+  const lifts = [];
+  for (const exercise of Object.values(LIB)) {
+    const history = historyOf(exercise.id, '', end);
+    const inWeek = history.filter(s => s.date >= week);
+    if (!inWeek.length) continue;
+    inWeek.forEach(s => { days.add(s.date); sets[exercise.works[0]] += s.rows.length; });
+    const now = bestSet(inWeek.flatMap(s => s.rows));
+    const earlier = history.filter(s => s.date < week).pop();
+    let change = 'new';
+    if (earlier) {
+      const before = bestSet(earlier.rows);
+      const kg = (num(now.w) || 0) - (num(before.w) || 0);
+      const reps = repsOf(now) - repsOf(before);
+      const sign = n => (n > 0 ? '+' : '');
+      change = Math.abs(kg) >= 0.05 ? `${sign(kg)}${fmtKg(kg)} kg` : reps ? `${sign(reps)}${reps} ${exercise.unit === 'sec' ? 's' : Math.abs(reps) === 1 ? 'rep' : 'reps'}` : 'same';
+    }
+    const latest = inWeek[inWeek.length - 1];
+    lifts.push({ exercise, latest, change, target: nextTarget(exercise, history, latest.date) });
   }
-  return rows;
+  return { week, days: days.size, sets, lifts };
+}
+
+function plannedSets() {
+  const planned = Object.fromEntries(MUSCLES.map(m => [m, 0]));
+  for (const day of DAYS) if (!day.optional) for (const e of exercisesFor(day)) planned[e.works[0]] += e.sets;
+  return planned;
+}
+
+const nextLabel = t => t.kind === 'raise' ? (t.w ? `↑ ${t.w} kg` : t.label)
+  : t.kind === 'drop' ? `↓ ${t.w} kg` : t.kind === 'new' ? 'Log a weight' : 'More reps';
+
+function shownWeek() {
+  if (view.week) return view.week;
+  const now = mondayOf(today());
+  return reviewWeek(now).days ? now : addDays(now, -7);
+}
+
+function reviewCard() {
+  const week = shownWeek();
+  const current = mondayOf(today());
+  const review = reviewWeek(week);
+  const planned = plannedSets();
+  const name = week === current ? 'This week' : week === addDays(current, -7) ? 'Last week' : `Week of ${shortDate(week)}`;
+  const ups = review.lifts.filter(l => l.target.kind === 'raise').length;
+  const goalDays = DAYS.filter(d => !d.optional).length;
+  return `<section class="card">
+      <div class="week-nav">
+        <button type="button" class="btn" data-week="${addDays(week, -7)}" aria-label="Week before">‹</button>
+        <h2>${esc(name)}</h2>
+        <button type="button" class="btn" data-week="${addDays(week, 7)}" aria-label="Week after" ${week >= current ? 'disabled' : ''}>›</button>
+      </div>
+      ${review.days ? `<div class="big">${review.days} of ${goalDays} workouts</div>
+      <p class="advice">${ups ? `${ups} ${ups === 1 ? 'exercise is' : 'exercises are'} ready to go up.` : 'Nothing to raise yet. Add reps first.'}</p>
+      <div class="muscles">${MUSCLES.map(m => `<div class="muscle">
+        <span>${m}</span><span class="meter"><i style="width:${Math.min(100, review.sets[m] / planned[m] * 100)}%"></i></span><span class="num">${review.sets[m]}/${planned[m]} sets</span>
+      </div>`).join('')}</div>
+      <table><thead><tr><th>Exercise</th><th class="num">Change</th><th class="num">Next time</th></tr></thead><tbody>
+      ${review.lifts.map(l => `<tr>
+        <td>${esc(l.exercise.name)}<div class="sub">${esc(setText(l.exercise, l.latest.rows))}</div></td>
+        <td class="num">${esc(l.change)}</td>
+        <td class="num ${l.target.kind === 'raise' ? 'up' : ''}">${esc(nextLabel(l.target))}</td>
+      </tr>`).join('')}</tbody></table>
+      <div class="btn-row"><button type="button" class="btn primary" id="shareBtn">Send report to Claude</button></div>
+      <p class="advice">Shares or copies your last 4 weeks as text. Paste it into a chat to get your plan checked.</p>
+      ${shareMessage ? `<p class="msg" role="status">${esc(shareMessage)}</p>` : ''}` : '<p>No workouts logged this week.</p>'}
+    </section>`;
+}
+
+function reportText() {
+  const last = shownWeek();
+  const lines = ['Gym tracker report. Check my progress and tell me which weights to change.', ''];
+  for (let i = 3; i >= 0; i--) {
+    const review = reviewWeek(addDays(last, -7 * i));
+    if (!review.days) continue;
+    lines.push(`Week of ${review.week}: ${review.days} workouts. Sets: ${MUSCLES.map(m => `${m} ${review.sets[m]}`).join(', ')}`);
+    for (const l of review.lifts) lines.push(`- ${l.exercise.name} (${l.exercise.lo}-${l.exercise.hi}): ${setText(l.exercise, l.latest.rows)} | ${l.change} | next: ${nextLabel(l.target)}`);
+    lines.push('');
+  }
+  const weights = weeklyWeights().slice(-4);
+  if (weights.length) lines.push(`Body weight by week: ${weights.map(w => `${w.week} ${w.avg.toFixed(1)} kg`).join(', ')}`);
+  return lines.join('\n').trim();
+}
+
+async function shareReport() {
+  const text = reportText();
+  try {
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) { await navigator.share({ text }); shareMessage = ''; }
+    else { await navigator.clipboard.writeText(text); shareMessage = 'Copied. Paste it into Claude.'; }
+  } catch (err) {
+    shareMessage = err && err.name === 'AbortError' ? '' : "Couldn't share the report. Use Export below instead.";
+  }
+  render();
+}
+
+function historyCard() {
+  const items = Object.values(LIB).map(exercise => {
+    const history = historyOf(exercise.id);
+    if (!history.length) return '';
+    const fmt = s => { const b = bestSet(s.rows); return exercise.weighted ? `${b.w || '-'} kg` : `${b.r}${exercise.unit === 'sec' ? ' s' : ''}`; };
+    return `<details><summary><span>${esc(exercise.name)}</span><span class="num">${esc(fmt(history[0]))} → ${esc(fmt(history[history.length - 1]))}</span></summary>
+      <ul>${history.slice(-10).reverse().map(s => `<li><span>${esc(shortDate(s.date))}</span><span>${esc(setText(exercise, s.rows))}</span></li>`).join('')}</ul></details>`;
+  }).join('');
+  return items ? `<section class="card"><h2>All lifts, first to latest</h2>${items}</section>` : '';
 }
 
 function progressView() {
@@ -566,9 +748,10 @@ function progressView() {
       <td class="num">${e.arm ?? '-'}</td>
       <td class="num"><button type="button" class="del" data-del="${e.date}" aria-label="Delete entry for ${esc(shortDate(e.date))}">Delete</button></td>
     </tr>`).join('');
-  const lifts = liftRows();
 
   return `<header class="head"><h1>Progress</h1></header>
+    ${reviewCard()}
+    ${historyCard()}
     <section class="card">
       <h2>Weekly weight</h2>
       ${latest ? `<div class="big">${latest.avg.toFixed(1)} kg</div><p class="advice">Average for the week of ${esc(shortDate(latest.week))}</p>` : '<p>Log your weight a few mornings a week to see your average here.</p>'}
@@ -588,10 +771,9 @@ function progressView() {
     </section>
     ${weekRows ? `<section class="card"><h2>Weekly averages</h2><table><thead><tr><th>Week of</th><th class="num">Average</th><th class="num">Change</th></tr></thead><tbody>${weekRows}</tbody></table></section>` : ''}
     ${entryRows ? `<section class="card"><h2>Recent entries</h2><table><thead><tr><th>Date</th><th class="num">kg</th><th class="num">Waist</th><th class="num">Arm</th><th></th></tr></thead><tbody>${entryRows}</tbody></table></section>` : ''}
-    ${lifts.length ? `<section class="card"><h2>Lifts</h2><table><thead><tr><th>Exercise</th><th class="num">First</th><th class="num">Latest</th><th class="num">Sessions</th></tr></thead><tbody>${lifts.join('')}</tbody></table></section>` : ''}
     <section class="card">
       <h2>Backup</h2>
-      <p>Your logs are saved only in this browser. Export a backup now and then so you can't lose them.</p>
+      <p>Your logs are saved only in this browser. Export a backup now and then so you can't lose them. ${data.lastBackup ? `Last backup: ${esc(shortDate(data.lastBackup))}.` : 'You haven\'t backed up yet.'}</p>
       <div class="btn-row">
         <button type="button" class="btn" id="exportBtn">Export</button>
         <label class="btn">Import<input class="sr" type="file" id="importFile" accept="application/json,.json"></label>
@@ -723,14 +905,14 @@ document.addEventListener('pointerdown', unlockAudio);
 
 document.addEventListener('click', e => {
   const tab = e.target.closest('[data-tab]');
-  if (tab) { view.tab = tab.dataset.tab; message = ''; render(); window.scrollTo(0, 0); return; }
+  if (tab) { view.tab = tab.dataset.tab; message = ''; shareMessage = ''; view.week = ''; render(); window.scrollTo(0, 0); return; }
 
   const dayBtn = e.target.closest('[data-day]');
   if (dayBtn) { view.day = Number(dayBtn.dataset.day); render(); window.scrollTo(0, 0); return; }
 
   const rest = e.target.closest('[data-rest]');
   if (rest) {
-    const exercise = currentDay().exercises.find(x => x.id === rest.dataset.rest);
+    const exercise = findExercise(rest.dataset.rest);
     if (exercise) startTimer(exercise.rest, exercise.name);
     return;
   }
@@ -738,7 +920,7 @@ document.addEventListener('click', e => {
   const tick = e.target.closest('[data-tick]');
   if (tick) {
     const day = currentDay();
-    const exercise = day.exercises.find(x => x.id === tick.dataset.tick);
+    const exercise = findExercise(tick.dataset.tick);
     const rows = rowsFor(exercise, day.id).map(r => ({ ...r }));
     const row = rows[Number(tick.dataset.set)];
     row.done = !row.done;
@@ -751,6 +933,21 @@ document.addEventListener('click', e => {
     return;
   }
 
+  const swap = e.target.closest('[data-swap]');
+  if (swap) {
+    const slot = swap.dataset.swap;
+    if (data.swaps[slot]) delete data.swaps[slot];
+    else data.swaps[slot] = LIB[slot].alt;
+    save();
+    render();
+    return;
+  }
+
+  const week = e.target.closest('[data-week]');
+  if (week) { view.week = week.dataset.week; shareMessage = ''; render(); return; }
+
+  if (e.target.closest('#shareBtn')) { shareReport(); return; }
+
   const del = e.target.closest('[data-del]');
   if (del) {
     data.body = data.body.filter(x => x.date !== del.dataset.del);
@@ -760,6 +957,8 @@ document.addEventListener('click', e => {
   }
 
   if (e.target.closest('#exportBtn')) {
+    data.lastBackup = today();
+    save();
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -778,7 +977,7 @@ document.addEventListener('input', e => {
   const field = e.target.dataset && e.target.dataset.field;
   if (!field) return;
   const day = currentDay();
-  const exercise = day.exercises.find(x => x.id === e.target.dataset.ex);
+  const exercise = findExercise(e.target.dataset.ex);
   const index = Number(e.target.dataset.set);
   const rows = rowsFor(exercise, day.id).map(r => ({ ...r }));
   rows[index][field] = e.target.value.trim().replace(',', '.');
